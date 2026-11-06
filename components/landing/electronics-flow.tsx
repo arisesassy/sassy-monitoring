@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CircuitBoard, Cpu, Database, Monitor, Server, X } from "lucide-react";
 import { Popover } from "radix-ui";
 
@@ -18,6 +18,17 @@ const connections = [
   { from: 2, to: 3, both: true },
   { from: 3, to: 4, both: false },
   { from: 4, to: 2, both: true },
+];
+
+// Illustrative cycle, not an automatic training or PID approval workflow.
+const sequence = [
+  { edge: 1, reverse: false },
+  { edge: 2, reverse: false },
+  { edge: 3, reverse: false },
+  { edge: 4, reverse: false },
+  { edge: 1, reverse: true },
+  { edge: 0, reverse: true },
+  { edge: 0, reverse: false },
 ];
 
 export function ElectronicsFlow() {
@@ -82,21 +93,22 @@ export function ElectronicsFlow() {
               <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
                 {paths.map((path, index) => <g key={index}>
                   <path d={path} fill="none" stroke="#C5CEB7" strokeWidth="1.5" />
-                  {(connections[index].both ? [false, true] : [false]).map((reverse) => <path
-                    key={String(reverse)}
+                  {sequence.map((step, order) => step.edge === index && <path
+                    key={order}
                     ref={(node) => {
                       if (!node) return;
                       const length = node.getTotalLength();
                       node.setAttribute("stroke-dasharray", `24 ${length}`);
-                      node.style.setProperty("--beam-lap", String(-(length + 24)));
+                      node.style.setProperty("--beam-start", step.reverse ? String(-length) : "24");
+                      node.style.setProperty("--beam-end", step.reverse ? "24" : String(-length));
                     }}
-                    className={`architecture-pulse${reverse ? " architecture-reverse" : ""}`}
+                    className="architecture-pulse"
                     d={path} fill="none" stroke="#6E8143" strokeWidth="2.5" strokeLinecap="round"
-                    style={{ animationDelay: `${index * -0.7 - (reverse ? 1.75 : 0)}s` }}
+                    style={{ animationDelay: `${order * 2}s` } as CSSProperties}
                   />)}
                 </g>)}
               </svg>
-              {blocks.map((block, index) => <Popover.Root key={block.name} open={active === index} onOpenChange={(open) => setActive(open ? index : null)} modal={false}>
+              {blocks.map((block, index) => <Popover.Root key={block.name} open={active === index} onOpenChange={(open) => setActive((current) => open ? index : current === index ? null : current)} modal={false}>
                 <Popover.Trigger asChild>
                   <button ref={(node) => { nodes.current[index] = node; }} type="button" aria-label={`Keterangan ${block.name}`} className={`relative z-20 flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-xl border px-3 py-5 text-center transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#536431]  cursor-pointer ${active === index ? "border-[#536431] bg-[#536431] text-[#F8F9F5]" : "border-[#CED5C3] bg-[#F8F9F5] text-[#283222] hover:border-[#6E8143] hover:bg-[#E4EAD9]"}`}>
                     <block.icon aria-hidden="true" className="size-7" strokeWidth={1.5} />
@@ -105,7 +117,9 @@ export function ElectronicsFlow() {
                   </button>
                 </Popover.Trigger>
                 <Popover.Portal>
-                  <Popover.Content side={mobile ? "bottom" : index >= 3 ? "left" : "right"} sideOffset={16} collisionPadding={20} onOpenAutoFocus={(event) => event.preventDefault()} className="architecture-popover z-50 w-[340px] max-w-[calc(100vw-40px)] rounded-xl border border-[#CED5C3] bg-[#F8F9F5] p-6 text-[#283222] shadow-[0_16px_48px_-16px_rgba(40,50,34,0.3)] outline-none">
+                  <Popover.Content side={mobile ? "bottom" : index >= 3 ? "left" : "right"} sideOffset={16} collisionPadding={20} onOpenAutoFocus={(event) => event.preventDefault()} onCloseAutoFocus={(event) => event.preventDefault()} onInteractOutside={(event) => {
+                    if (nodes.current.some((node) => node?.contains(event.target as Node))) event.preventDefault();
+                  }} className="architecture-popover z-50 w-[340px] max-w-[calc(100vw-40px)] rounded-xl border border-[#CED5C3] bg-[#F8F9F5] p-6 text-[#283222] shadow-[0_16px_48px_-16px_rgba(40,50,34,0.3)] outline-none">
                     <Popover.Close aria-label="Tutup keterangan" className="absolute top-3 right-3 flex size-9 items-center justify-center rounded-full hover:bg-[#E4EAD9] focus-visible:outline-2 focus-visible:outline-[#536431]"><X aria-hidden="true" className="size-4" /></Popover.Close>
                     <h3 className="pr-7 text-lg font-semibold tracking-tight">{block.name}</h3>
                     <p className="mt-3 text-sm leading-6 text-[#4F5949]">{block.detail}</p>
@@ -115,7 +129,7 @@ export function ElectronicsFlow() {
               </Popover.Root>)}
             </div>
             </div>
-            <figcaption className="mt-5 border-t border-[#DCE0D4] pt-5 text-xs leading-6 text-[#4F5949]">Pulsa menggambarkan komunikasi, bukan status koneksi aktual. Pilih blok untuk detail protokol dan data. Diagram ini bukan diagram rangkaian atau panduan wiring.</figcaption>
+            <figcaption className="mt-5 border-t border-[#DCE0D4] pt-5 text-xs leading-6 text-[#4F5949]">Pulsa menggambarkan urutan komunikasi ilustratif, bukan status koneksi aktual atau training otomatis. Aktivasi PID tetap memerlukan persetujuan admin. Pilih blok untuk detail protokol dan data. Diagram ini bukan diagram rangkaian atau panduan wiring.</figcaption>
           </figure>
         </div>
       </section>
@@ -130,11 +144,14 @@ export function ElectronicsFlow() {
         </div>
       </section>
       <style>{`
-        @keyframes architecture-dash { to { stroke-dashoffset: var(--beam-lap); } }
-        .architecture-pulse { animation: architecture-dash 3.5s linear infinite; animation-play-state: paused; }
-        .architecture-reverse { animation-direction: reverse; }
+        @keyframes architecture-dash {
+          0% { opacity: 1; stroke-dashoffset: var(--beam-start); }
+          14.2857% { opacity: 1; stroke-dashoffset: var(--beam-end); }
+          14.2858%, 100% { opacity: 0; stroke-dashoffset: var(--beam-end); }
+        }
+        .architecture-pulse { opacity: 0; animation: architecture-dash 14s linear infinite; animation-play-state: paused; }
         [data-visible="true"] .architecture-pulse { animation-play-state: running; }
-        @media (prefers-reduced-motion: reduce) { .architecture-pulse { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .architecture-pulse { animation: none; opacity: 0; } }
         @media (max-width: 767px) { .architecture-popover { max-height: 45dvh; overflow-y: auto; } }
       `}</style>
     </>

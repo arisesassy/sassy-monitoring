@@ -60,7 +60,7 @@ assert.doesNotMatch(architectureSource, /pathLength="100"|stroke="#899B65"/);
 assert.match(architectureSource, /node\.getTotalLength\(\)/);
 assert.match(architectureSource, /`24 \$\{length\}`/);
 assert.match(architectureSource, /strokeWidth="2\.5" strokeLinecap="round"/);
-assert.match(architectureSource, /stroke-dashoffset: var\(--beam-lap\)/);
+assert.match(architectureSource, /stroke-dashoffset: var\(--beam-end\)/);
 assert.match(html, /id="komponen"/);
 assert.match(html, /Bagian penting di balik/);
 assert.match(html, /model sensor dan rincian rangkaian menunggu dokumentasi final/);
