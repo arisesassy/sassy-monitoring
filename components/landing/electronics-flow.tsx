@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CircuitBoard, Cpu, Database, Monitor, Server, X } from "lucide-react";
 import { Popover } from "radix-ui";
+import { DeviceSchematic } from "@/components/landing/device-schematic";
 
 const blocks = [
   { name: "Sensor dan aktuator", icon: CircuitBoard, caption: "Pembacaan & kendali", detail: "Sensor membaca suhu dan level air. Aktuator menjalankan kendali perangkat sesuai perintah ESP32-S3.", input: "Perintah kendali dari ESP32-S3", output: "Pembacaan kondisi alat", position: "md:col-start-1 md:row-start-1" },
@@ -133,16 +134,7 @@ export function ElectronicsFlow() {
           </figure>
         </div>
       </section>
-      <section id="skematik" aria-labelledby="skematik-title" className="mx-auto max-w-[1400px] px-5 pb-24 sm:px-8 md:pb-32 lg:px-12">
-        <div className="border-t border-[#DCE0D4] pt-16">
-          <h2 id="skematik-title" className="text-[clamp(2rem,3.5vw,3.5rem)] font-semibold leading-tight tracking-[-0.05em]">Skematik perangkat</h2>
-          <div className="mt-8 flex min-h-64 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-[#C5CEB7] px-6 py-12 text-center">
-            <CircuitBoard aria-hidden="true" className="size-9 text-[#6E8143]" strokeWidth={1.25} />
-            <p className="text-base font-medium text-[#4F5949]">Skematik lengkap sedang disiapkan.</p>
-            <p className="max-w-[44ch] text-sm leading-6 text-[#4F5949]">Gambar rangkaian dan detail sambungan perangkat akan ditampilkan di sini setelah dokumentasi tersedia.</p>
-          </div>
-        </div>
-      </section>
+      <DeviceSchematic />
       <style>{`
         @keyframes architecture-dash {
           0% { opacity: 1; stroke-dashoffset: var(--beam-start); }
