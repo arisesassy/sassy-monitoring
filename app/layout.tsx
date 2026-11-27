@@ -10,9 +10,41 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-sans",
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sassy.biz.id";
+const siteTitle = "SASSY Monitoring";
+const siteDescription =
+  "IoT Monitoring Dashboard untuk Sistem Pengukusan SASSY";
+
 export const metadata: Metadata = {
-  title: "SASSY Monitoring",
-  description: "IoT Monitoring Dashboard untuk Sistem Pengukusan SASSY",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: siteTitle,
+    template: `%s · ${siteTitle}`,
+  },
+  description: siteDescription,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "/",
+    siteName: siteTitle,
+    title: siteTitle,
+    description: siteDescription,
+    images: [
+      {
+        url: "/images/home-hero-device.webp",
+        alt: "Perangkat SASSY",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+    images: ["/images/home-hero-device.webp"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
