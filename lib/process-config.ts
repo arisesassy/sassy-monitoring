@@ -14,9 +14,6 @@ export const DURATION_MIN = 60;
 export const DURATION_MAX = 120;
 export const DURATION_STEP = 5;
 
-/** Ambang batas aman level air. Blokir Mulai/Lanjut jika di bawah nilai ini. */
-export const WATER_MIN = 25;
-
 export function normalizeMaterial(value: unknown): MaterialType {
   return String(value ?? "").trim().toLowerCase() === "kulit"
     ? "Kulit"
@@ -31,30 +28,6 @@ export function isValidDuration(value: number): boolean {
   return (
     Number.isInteger(value) && value >= DURATION_MIN && value <= DURATION_MAX
   );
-}
-
-export function formatWaterLevel(value: number | null | undefined): string {
-  if (value === null || value === undefined) return "—";
-  const numeric = Number(value);
-  if (!Number.isFinite(numeric)) return "—";
-  return `${Number.isInteger(numeric) ? numeric : numeric.toFixed(1)}%`;
-}
-
-/**
- * Heartbeat standby ESP32 menulis `updated_by` berformat `device:idle:<level>`.
- * Nilai ini adalah sumber level air real-time saat mesin idle/stopped dan
- * sengaja tidak membuat row baru di tabel telemetry.
- */
-export function parseStandbyWaterLevel(
-  updatedBy: string | null | undefined
-): number | null {
-  if (!updatedBy) return null;
-
-  const match = /^device:idle:(\d+)$/.exec(updatedBy);
-  if (!match) return null;
-
-  const level = Number(match[1]);
-  return Number.isFinite(level) && level >= 0 && level <= 100 ? level : null;
 }
 
 export type ProcessPhaseKey = "ignition" | "heating" | "stable";
@@ -119,11 +92,6 @@ export interface PauseAlert {
 }
 
 const PAUSE_ALERTS: Record<string, PauseAlert> = {
-  "device:low_water": {
-    key: "device:low_water",
-    type: "warn",
-    text: "Level Air Tidak Mencukupi (<25%) — Jalur gas dikunci tertutup (0%). Isi air terlebih dahulu sebelum klik Lanjut.",
-  },
   "device:ign_fail": {
     key: "device:ign_fail",
     type: "warn",

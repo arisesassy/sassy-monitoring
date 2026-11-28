@@ -6,15 +6,12 @@ import { PidControl } from "./pid-control";
 import { StartConfirmDialog } from "./start-confirm-dialog";
 import { useTelemetry } from "@/lib/hooks/use-telemetry";
 import { useSessionControl } from "@/lib/hooks/use-session-control";
-import { useNotifications } from "@/lib/hooks/use-notifications";
 import {
   DURATION_MAX,
   DURATION_MIN,
   DURATION_STEP,
   MATERIAL_OPTIONS,
   MATERIAL_PROFILES,
-  WATER_MIN,
-  formatWaterLevel,
   getProcessPhase,
   getTargetTemp,
   isValidDuration,
@@ -35,11 +32,9 @@ export function ControlsSection() {
     isDeviceOnline,
     hasDevicePresence,
     displayMachineStatus,
-    displayWaterLevel,
     isStandby,
   } = useTelemetry();
   const { control, updateControl, isSaving } = useSessionControl();
-  const { clearLowWater } = useNotifications();
 
   // Nilai awal diambil dari session_control. ControlsMount me-remount hanya
   // saat field form berubah, jadi heartbeat standby tidak mereset input.
@@ -87,14 +82,11 @@ export function ControlsSection() {
   const targetTemp = getTargetTemp(material);
   const phase = isRunning ? getProcessPhase(telemetry) : null;
 
-  const rawWaterLevel = displayWaterLevel;
-  const waterOk = rawWaterLevel !== null && rawWaterLevel >= WATER_MIN;
   const online = isDeviceOnline;
 
-  const canStart =
-    !sessionActive && waterOk && online && durationValid && !isSaving;
+  const canStart = !sessionActive && online && durationValid && !isSaving;
   const canPause = isRunning && !isSaving;
-  const canResume = isPaused && waterOk && online && !isSaving;
+  const canResume = isPaused && online && !isSaving;
   const canPauseResume = isRunning ? canPause : canResume;
   const canStop = !isSaving;
 
@@ -104,12 +96,6 @@ export function ControlsSection() {
       hasDevicePresence
         ? "ESP32 offline — heartbeat terakhir lebih dari 25 detik lalu."
         : "Menunggu heartbeat ESP32. Pastikan alat menyala dan terhubung."
-    );
-  } else if (rawWaterLevel === null) {
-    blockers.push("Menunggu data level air dari ESP32.");
-  } else if (!waterOk) {
-    blockers.push(
-      `Level air ${formatWaterLevel(rawWaterLevel)} — minimal ${WATER_MIN}% untuk memulai/melanjutkan.`
     );
   }
   if (!durationValid && !pausedSession) {
@@ -135,7 +121,6 @@ export function ControlsSection() {
         duration_minutes: duration,
         material_type: material,
       });
-      clearLowWater();
       setShowConfirm(false);
     } catch (err) {
       setActionError(
@@ -156,10 +141,6 @@ export function ControlsSection() {
         duration_minutes: safeDuration,
         material_type: material,
       });
-
-      if (isPaused) {
-        clearLowWater();
-      }
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : "Gagal mengubah status proses."
@@ -178,7 +159,6 @@ export function ControlsSection() {
         duration_minutes: safeDuration,
         material_type: material,
       });
-      clearLowWater();
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : "Gagal menghentikan proses."
@@ -513,8 +493,6 @@ export function ControlsSection() {
         targetTemp={targetTemp}
         duration={duration}
         durationValid={durationValid}
-        waterLabel={formatWaterLevel(rawWaterLevel)}
-        waterOk={waterOk}
         online={online}
         isSaving={isSaving}
         error={actionError}
