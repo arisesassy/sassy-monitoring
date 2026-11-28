@@ -39,7 +39,7 @@ export function KeyComponents() {
             <Thermometer aria-hidden="true" className="size-8 text-[#536431]" strokeWidth={1.8} />
             <div className="mt-auto pt-12">
               <h3 className="text-xl font-semibold tracking-[-0.03em]">Pembacaan kondisi</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4F5949]">Suhu dan level air menjadi bagian dari data proses yang dipantau.</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#4F5949]">Suhu menjadi bagian dari data proses yang dipantau.</p>
             </div>
           </article>
 

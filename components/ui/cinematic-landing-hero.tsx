@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Droplets, Flame, Thermometer } from "lucide-react";
+import { Flame, Thermometer } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { OriginButton } from "@/components/ui/origin-button";
@@ -120,7 +120,7 @@ export function CinematicHero() {
             <span data-hero-accent className="inline-block text-[#6E8143]">terukur.</span>
           </h1>
           <p data-hero-intro="detail" className="mt-5 max-w-[540px] text-base leading-relaxed text-[#4F5949] sm:text-lg">
-            SASSY memantau suhu, level air, dan pembakaran saat mengukus kain dan kulit.
+            SASSY memantau suhu dan pembakaran saat mengukus kain dan kulit.
           </p>
           <div data-hero-intro="detail" className="mt-7">
             <OriginButton href="#perangkat">Lihat perangkat</OriginButton>
@@ -158,12 +158,6 @@ export function CinematicHero() {
                 Kendali burner
               </div>
             </div>
-            <div data-hero-badge className="col-span-2 md:absolute md:-bottom-4 md:left-16">
-              <div className={badgeStyle}>
-                <Droplets aria-hidden="true" className="shrink-0 text-[#C7D6A8]" strokeWidth={1.8} />
-                Level air terpantau
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -178,7 +172,7 @@ export function CinematicHero() {
               Saatnya melihat <span className="text-[#6E8143]">prosesnya.</span>
             </h2>
             <p className="mx-auto mt-4 max-w-[46ch] text-sm leading-relaxed text-[#4F5949] md:text-base">
-              Kenali cara SASSY membaca suhu, level air, dan pembakaran, lalu mengirimnya ke dashboard admin.
+              Kenali cara SASSY membaca suhu dan pembakaran, lalu mengirimnya ke dashboard admin.
             </p>
             <div className="mt-6 flex justify-center">
               <OriginButton href="#tentang" className="pointer-events-auto">Kenali SASSY</OriginButton>

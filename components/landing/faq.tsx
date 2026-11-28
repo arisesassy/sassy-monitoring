@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const questions = [
   {
     question: "SASSY digunakan untuk apa?",
-    answer: "SASSY adalah alat pengukusan kain dan kulit. Selama proses berlangsung, suhu, level air, dan pembakaran menjadi bagian dari kondisi yang dipantau.",
+    answer: "SASSY adalah alat pengukusan kain dan kulit. Selama proses berlangsung, suhu dan pembakaran menjadi bagian dari kondisi yang dipantau.",
   },
   {
     question: "Bagaimana data dari alat ditampilkan?",
