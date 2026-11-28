@@ -28,7 +28,6 @@ CREATE TABLE IF NOT EXISTS telemetry (
   temp_target NUMERIC(5,2) NOT NULL,
   
   -- Process state
-  water_level NUMERIC(5,2), -- Percentage (0-100) — opsional, firmware tidak menggunakan sensor level air
   process_progress NUMERIC(5,2) NOT NULL DEFAULT 0, -- Percentage (0-100)
   remaining_time_seconds INTEGER NOT NULL DEFAULT 0,
   

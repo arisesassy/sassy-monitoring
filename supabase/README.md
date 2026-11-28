@@ -21,7 +21,7 @@ NEXT_PUBLIC_FASTAPI_URL=https://your-fastapi-app.onrender.com
 1. Buka **SQL Editor** di dashboard Supabase: `https://app.supabase.com/project/_/sql`
 2. Copy-paste seluruh isi file `supabase/schema.sql`, lalu **Run**.
 3. Copy-paste seluruh isi file `supabase/migrations/20261027000000_session_control.sql`, lalu **Run**.
-4. Copy-paste seluruh isi file `supabase/migrations/20261128000000_telemetry_water_level_nullable.sql`, lalu **Run**.
+4. Copy-paste seluruh isi file `supabase/migrations/20261128000000_telemetry_water_level_drop.sql`, lalu **Run**.
 
 Migrasi ini akan:
 - Menambahkan status `Jeda` pada constraint `telemetry.machine_status`
@@ -29,8 +29,8 @@ Migrasi ini akan:
 - Mengaktifkan Realtime untuk `session_control`
 - Memperketat akses tulis `sessions` dan `pid_parameters` hanya untuk user `authenticated`
 
-Migrasi `20261128000000_telemetry_water_level_nullable.sql` akan:
-- Membuat kolom `telemetry.water_level` opsional (drop NOT NULL) karena firmware ESP32 tidak menggunakan sensor level air
+Migrasi `20261128000000_telemetry_water_level_drop.sql` akan:
+- Menghapus kolom `telemetry.water_level` sepenuhnya karena firmware ESP32 tidak menggunakan sensor level air dan dashboard tidak lagi menampilkannya
 
 Script schema awal akan:
 - Membuat tabel `telemetry`, `pid_parameters`, `sessions`
@@ -59,7 +59,6 @@ Di **Database → Replication**, pastikan publikasi `supabase_realtime` include 
 | `temp_pt100_1` | NUMERIC(5,2) | Sensor PT100-1 |
 | `temp_pt100_2` | NUMERIC(5,2) | Sensor PT100-2 |
 | `temp_target` | NUMERIC(5,2) | Target suhu |
-| `water_level` | NUMERIC(5,2) | Level air (%) — opsional, tidak dikirim firmware |
 | `process_progress` | NUMERIC(5,2) | Progres proses (%) |
 | `remaining_time_seconds` | INTEGER | Sisa waktu (detik) |
 | `machine_status` | VARCHAR(50) | `Mesin Mati`, `Mesin Siap`, `Sedang Proses`, `Jeda`, `Selesai` |
@@ -202,7 +201,6 @@ curl -X POST "https://your-project.supabase.co/rest/v1/telemetry" \
     "temp_pt100_1": 45.8,
     "temp_pt100_2": 45.2,
     "temp_target": 70.0,
-    "water_level": 85.0,
     "process_progress": 25.0,
     "remaining_time_seconds": 3600,
     "machine_status": "Sedang Proses",
