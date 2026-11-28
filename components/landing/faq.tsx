@@ -1,3 +1,5 @@
+import { Plus } from "lucide-react";
+
 const questions = [
   {
     question: "SASSY digunakan untuk apa?",
@@ -35,7 +37,9 @@ export function Faq() {
             <details key={question} className="group border-b border-[#DCE0D4]">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-left text-base font-semibold leading-snug text-[#2B3024] transition-colors hover:text-[#536431] focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431] sm:py-7 sm:text-lg [&::-webkit-details-marker]:hidden">
                 {question}
-                <span aria-hidden="true" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-[#DCE0D4] text-xl font-normal leading-none text-[#536431] transition-transform duration-300 ease-out group-open:rotate-45 motion-reduce:transition-none">+</span>
+                <span aria-hidden="true" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-[#DCE0D4] text-[#536431] transition-transform duration-300 ease-out group-open:rotate-45 motion-reduce:transition-none">
+                  <Plus className="size-4" strokeWidth={1.75} />
+                </span>
               </summary>
               <p className="max-w-[58ch] pb-7 pr-12 text-sm leading-[1.8] text-[#4F5949] sm:text-base">{answer}</p>
             </details>
