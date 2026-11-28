@@ -10,7 +10,7 @@ export function AboutSassy() {
             Satu alat. Proses yang bisa <span className="text-[#6E8143]">dipantau.</span>
           </h2>
           <p className="mt-7 max-w-[48ch] text-base leading-[1.8] text-[#4F5949] sm:text-lg">
-            SASSY menggabungkan pengukusan kain dan kulit dengan pemantauan suhu, level air, serta pembakaran dalam satu proses.
+            SASSY menggabungkan pengukusan kain dan kulit dengan pemantauan suhu serta pembakaran dalam satu proses.
           </p>
           <p className="mt-4 max-w-[48ch] text-base leading-[1.8] text-[#4F5949] sm:text-lg">
             Data dari alat dikirim ke dashboard admin, sehingga kondisi pengukusan dapat ditinjau selama proses berlangsung.
