@@ -65,7 +65,6 @@ async function sendTelemetry() {
     temp_pt100_1: pt1,
     temp_pt100_2: pt2,
     temp_target: targetTemp,
-    water_level: Number((82.0 - (progress * 0.15)).toFixed(1)),
     process_progress: Number(progress.toFixed(1)),
     remaining_time_seconds: remainingSeconds,
     machine_status: currentTemp < targetTemp - 2 ? "Sedang Proses" : "Selesai",
