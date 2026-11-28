@@ -34,14 +34,22 @@ export function Faq() {
 
         <div className="border-t border-[#DCE0D4]">
           {questions.map(({ question, answer }) => (
-            <details key={question} className="group border-b border-[#DCE0D4]">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-left text-base font-semibold leading-snug text-[#2B3024] transition-colors hover:text-[#536431] focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431] sm:py-7 sm:text-lg [&::-webkit-details-marker]:hidden">
-                {question}
-                <span aria-hidden="true" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-[#DCE0D4] text-[#536431] transition-transform duration-300 ease-out group-open:rotate-45 motion-reduce:transition-none">
-                  <Plus className="size-4" strokeWidth={1.75} />
+            <details
+              key={question}
+              className="group border-b border-[#DCE0D4] rounded-xl px-4 -mx-4 transition-colors duration-200 hover:bg-[#EEF1E9]/60 sm:px-5 sm:-mx-5"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-base font-semibold leading-snug text-[#2B3024] transition-colors duration-200 group-hover:text-[#536431] focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431] sm:py-6 sm:text-lg [&::-webkit-details-marker]:hidden">
+                <span>{question}</span>
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-[#DCE0D4] bg-white/70 text-[#536431] shadow-xs transition-all duration-300 ease-out group-hover:scale-105 group-hover:border-[#536431] group-hover:bg-[#536431] group-hover:text-white group-open:rotate-45 group-open:border-[#536431] group-open:bg-[#536431] group-open:text-white motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                >
+                  <Plus className="size-4" strokeWidth={2} />
                 </span>
               </summary>
-              <p className="max-w-[58ch] pb-7 pr-12 text-sm leading-[1.8] text-[#4F5949] sm:text-base">{answer}</p>
+              <p className="max-w-[58ch] pb-6 pr-12 text-sm leading-[1.8] text-[#4F5949] sm:pb-7 sm:text-base">
+                {answer}
+              </p>
             </details>
           ))}
         </div>
