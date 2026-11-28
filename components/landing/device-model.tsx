@@ -49,7 +49,7 @@ export function DeviceModel() {
         <h2 id="model-title" className="text-[clamp(2rem,3.5vw,3.5rem)] font-semibold leading-tight tracking-[-0.05em]">Jelajahi perangkat</h2>
         <p className="mt-4 max-w-[60ch] leading-7 text-[#4F5949]">Lihat bentuk SASSY dari berbagai sisi. Putar model untuk mengenali susunan perangkat lebih dekat.</p>
         <div className="relative mt-8 h-[420px] overflow-hidden rounded-2xl border border-[#DCE0D4] bg-[#EEF1E9] sm:h-[560px]">
-          {enabled && registered && !error ? <model-viewer ref={viewer} src="/images/sassy-device.glb" alt="Model 3D perangkat pengukusan SASSY, dapat diputar" camera-controls="" disable-zoom="" touch-action="pan-y" camera-orbit="35deg 75deg 105%" min-camera-orbit="auto 15deg 45%" max-camera-orbit="auto 90deg 150%" shadow-intensity="1" style={{ width: "100%", height: "100%" }} /> : <Image src="/images/home-hero-device.webp" alt="Preview perangkat SASSY" fill sizes="(min-width: 1400px) 1304px, 90vw" className="object-contain p-6 sm:p-12" />}
+          {enabled && registered && !error ? <model-viewer ref={viewer} src="/images/sassy-device.glb" alt="Model 3D perangkat pengukusan SASSY, dapat diputar" camera-controls="" touch-action="pan-y" data-lenis-prevent-wheel="" camera-orbit="35deg 75deg 105%" min-camera-orbit="auto 15deg 45%" max-camera-orbit="auto 90deg 150%" shadow-intensity="1" style={{ width: "100%", height: "100%" }} /> : <Image src="/images/home-hero-device.webp" alt="Preview perangkat SASSY" fill sizes="(min-width: 1400px) 1304px, 90vw" className="object-contain p-6 sm:p-12" />}
           {(!enabled || !loaded || error) && <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-3 px-4 text-center">
             <p role="status" className="rounded-lg bg-[#F8F9F5] px-4 py-2 text-sm text-[#4F5949]">{error ? "Model belum dapat dimuat. Coba kembali." : enabled ? "Memuat model 3D…" : "Model interaktif · sekitar 3,2 MB"}</p>
             {(!enabled || error) && <button type="button" className={`${control} bg-[#F8F9F5]`} onClick={() => {
@@ -59,12 +59,8 @@ export function DeviceModel() {
           </div>}
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-sm text-[#4F5949]">Geser untuk memutar. Pada ponsel, geser vertikal untuk menggulir halaman.</p>
-          <div className="flex flex-wrap gap-2">
-            <button className={control} disabled={!loaded || error} onClick={() => viewer.current?.zoom(-1)} aria-label="Perkecil model 3D">−</button>
-            <button className={control} disabled={!loaded || error} onClick={() => viewer.current?.zoom(1)} aria-label="Perbesar model 3D">+</button>
-            <button className={control} disabled={!loaded || error} onClick={() => { if (viewer.current) { viewer.current.cameraOrbit = "35deg 75deg 105%"; viewer.current.cameraTarget = "auto auto auto"; viewer.current.jumpCameraToGoal(); } }}>Reset tampilan</button>
-          </div>
+          <p className="text-sm text-[#4F5949]">Geser untuk memutar, scroll atau cubit untuk zoom. Pada ponsel, geser vertikal untuk menggulir halaman.</p>
+          <button type="button" className={control} disabled={!loaded || error} onClick={() => { if (viewer.current) { viewer.current.cameraOrbit = "35deg 75deg 105%"; viewer.current.cameraTarget = "auto auto auto"; viewer.current.jumpCameraToGoal(); } }}>Reset tampilan</button>
         </div>
       </div>
     </section>
