@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
-import { WATER_MIN } from "@/lib/process-config";
 
 interface StartConfirmDialogProps {
   open: boolean;
@@ -11,8 +10,6 @@ interface StartConfirmDialogProps {
   targetTemp: number;
   duration: number;
   durationValid: boolean;
-  waterLabel: string;
-  waterOk: boolean;
   online: boolean;
   isSaving: boolean;
   error: string | null;
@@ -26,8 +23,6 @@ export function StartConfirmDialog({
   targetTemp,
   duration,
   durationValid,
-  waterLabel,
-  waterOk,
   online,
   isSaving,
   error,
@@ -69,7 +64,7 @@ export function StartConfirmDialog({
 
   if (!open) return null;
 
-  const canConfirm = waterOk && online && durationValid && !isSaving;
+  const canConfirm = online && durationValid && !isSaving;
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -102,7 +97,7 @@ export function StartConfirmDialog({
             id="start-confirm-description"
             className="mt-1 text-xs text-gray-500"
           >
-            Periksa parameter dan level air sebelum mengirim perintah ke ESP32.
+            Periksa parameter sebelum mengirim perintah ke ESP32.
           </p>
         </div>
 
@@ -126,25 +121,9 @@ export function StartConfirmDialog({
               {durationValid ? `${duration} menit` : "Belum valid"}
             </dd>
           </div>
-          <div className="flex items-center justify-between gap-4">
-            <dt className="text-gray-500">Level Air</dt>
-            <dd
-              className={cn(
-                "font-semibold",
-                waterOk ? "text-[#5B6C36]" : "text-[#D96B60]"
-              )}
-            >
-              {waterLabel}
-            </dd>
-          </div>
         </dl>
 
         <div className="mt-3 space-y-2">
-          {!waterOk && (
-            <p className="rounded-xl border border-[#E9C3BC] bg-[#FDF1EE] px-3 py-2 text-[11px] font-semibold text-[#9C4A3F]">
-              Level air minimal {WATER_MIN}% diperlukan sebelum memulai.
-            </p>
-          )}
           {!online && (
             <p className="rounded-xl border border-[#E9C3BC] bg-[#FDF1EE] px-3 py-2 text-[11px] font-semibold text-[#9C4A3F]">
               ESP32 offline. Tunggu koneksi pulih sebelum memulai.

@@ -8,7 +8,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { parseStandbyWaterLevel } from "@/lib/process-config";
 import { supabase } from "@/lib/supabase";
 import { useSessionControl } from "@/lib/hooks/use-session-control";
 
@@ -27,7 +26,6 @@ export interface TelemetryData {
   temp_pt100_1: number;
   temp_pt100_2: number;
   temp_target: number;
-  water_level: number;
   process_progress: number;
   remaining_time_seconds: number;
   machine_status: MachineStatus;
@@ -84,12 +82,6 @@ function latestDate(a: Date | null, b: Date | null): Date | null {
   return a.getTime() >= b.getTime() ? a : b;
 }
 
-function toFiniteNumber(value: unknown): number | null {
-  if (value === null || value === undefined || value === "") return null;
-  const numeric = Number(value);
-  return Number.isFinite(numeric) ? numeric : null;
-}
-
 const DEFAULT_TELEMETRY: TelemetryData = {
   session_id: "INIT",
   timestamp: new Date().toISOString(),
@@ -97,7 +89,6 @@ const DEFAULT_TELEMETRY: TelemetryData = {
   temp_pt100_1: 30.8,
   temp_pt100_2: 29.7,
   temp_target: 100.0,
-  water_level: 50.0,
   process_progress: 0.0,
   remaining_time_seconds: 0,
   machine_status: "Mesin Siap",
@@ -126,10 +117,6 @@ interface TelemetryContextType {
   lastTelemetryAt: Date | null;
   /** Online dan session_control berstatus idle/stopped. */
   isStandby: boolean;
-  /** Level air dari heartbeat `device:idle:<level>`, jika ada. */
-  standbyWaterLevel: number | null;
-  /** Level air yang ditampilkan: heartbeat standby atau telemetry. */
-  displayWaterLevel: number | null;
   /** Status mesin yang sudah memperhitungkan koneksi dan status standby. */
   displayMachineStatus: MachineStatus;
 }
@@ -146,8 +133,6 @@ const TelemetryContext = createContext<TelemetryContextType>({
   hasReceivedData: false,
   lastTelemetryAt: null,
   isStandby: false,
-  standbyWaterLevel: null,
-  displayWaterLevel: null,
   displayMachineStatus: "Mesin Mati",
 });
 
@@ -344,13 +329,6 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
   const isStandby =
     isDeviceOnline &&
     (control?.status === "idle" || control?.status === "stopped");
-  const standbyWaterLevel = parseStandbyWaterLevel(control?.updated_by);
-  const telemetryWaterLevel = hasReceivedData
-    ? toFiniteNumber(telemetry?.water_level)
-    : null;
-  const displayWaterLevel = isStandby
-    ? (standbyWaterLevel ?? telemetryWaterLevel)
-    : telemetryWaterLevel;
 
   let displayMachineStatus: MachineStatus =
     telemetry.machine_status || "Mesin Siap";
@@ -385,10 +363,8 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
         lastDeviceSeenAt,
         hasReceivedData,
         lastTelemetryAt,
-        isStandby,
-        standbyWaterLevel,
-        displayWaterLevel,
-        displayMachineStatus,
+    isStandby,
+    displayMachineStatus,
       }}
     >
       {children}
