@@ -4,6 +4,7 @@ import { AboutSassy } from "@/components/landing/about-sassy";
 import { DeviceModel } from "@/components/landing/device-model";
 import { ElectronicsFlow } from "@/components/landing/electronics-flow";
 import { KeyComponents } from "@/components/landing/key-components";
+import { TeamSection } from "@/components/landing/team-section";
 import { Faq } from "@/components/landing/faq";
 import { BottomCta } from "@/components/landing/bottom-cta";
 import { Footer } from "@/components/landing/footer";
@@ -22,6 +23,7 @@ export default function Home() {
         <DeviceModel />
         <ElectronicsFlow />
         <KeyComponents />
+        <TeamSection />
         <Faq />
         <BottomCta />
       </main>

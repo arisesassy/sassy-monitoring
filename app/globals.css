@@ -210,3 +210,21 @@
 .model-stage model-viewer {
   --poster-color: transparent;
 }
+
+/* Lanyard rail memakai token shadcn; disetel ulang agar sesuai palet SASSY. */
+.team-lanyard {
+  --background: #f1f3ee;
+  --foreground: #2b3024;
+  --card: #fafaf7;
+  --card-foreground: #2b3024;
+  --muted: #e4e9da;
+  --muted-foreground: #5a644f;
+  --border: #dce0d4;
+  --ring: #6e8143;
+  /* Tone per peran: 1 Project Leader, 2 IoT, 3 Software, 4 Desain, 5 Operasional. */
+  --chart-1: #3b472d;
+  --chart-2: #6e8143;
+  --chart-3: #5e7036;
+  --chart-4: #82916c;
+  --chart-5: #b8c3a4;
+}

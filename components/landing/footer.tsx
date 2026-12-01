@@ -6,6 +6,7 @@ const links = [
   { href: "#tentang", label: "Tentang" },
   { href: "#skema", label: "Skema" },
   { href: "#komponen", label: "Komponen" },
+  { href: "#tim", label: "Tim" },
   { href: "#faq", label: "FAQ" },
 ];
 
