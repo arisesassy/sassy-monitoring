@@ -49,9 +49,9 @@ export function Navbar({ className }: NavbarProps) {
   }, []);
 
   return (
-    <header className={cn("w-full min-h-12 flex items-center justify-between gap-3 relative", className)}>
+    <header className={cn("w-full min-h-12 min-w-0 max-w-full flex items-center justify-between gap-2 sm:gap-3 relative", className)}>
       <div className="hidden sm:block sm:flex-1" />
-      <nav className="bg-[#FAFAF7] rounded-full p-1.5 flex items-center shadow-sm border border-gray-100">
+      <nav className="bg-[#FAFAF7] rounded-full p-1 sm:p-1.5 min-w-0 shrink flex items-center shadow-sm border border-gray-100">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (
@@ -59,7 +59,7 @@ export function Navbar({ className }: NavbarProps) {
               key={item.href}
               href={item.href}
               className={cn(
-                "font-medium px-4 sm:px-7 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition-colors",
+                "font-medium px-2.5 sm:px-7 py-1.5 sm:py-2.5 rounded-full text-[11px] sm:text-sm whitespace-nowrap transition-colors",
                 isActive
                   ? "bg-[#6E8143] text-white shadow-sm"
                   : "text-gray-600 hover:text-gray-900"
@@ -71,22 +71,22 @@ export function Navbar({ className }: NavbarProps) {
         })}
       </nav>
 
-      <div className="sm:flex-1 flex justify-end items-center gap-2.5 sm:gap-3">
+      <div className="sm:flex-1 shrink-0 flex justify-end items-center gap-1.5 sm:gap-3">
         {/* Notification Icon */}
         <div ref={notifRef} className="relative">
           <button
             type="button"
             onClick={() => { setShowNotif(!showNotif); setShowProfile(false); }}
-            className="w-11 h-11 rounded-full bg-[#EFEFEA] border border-gray-100 shadow-sm flex items-center justify-center cursor-pointer hover:bg-[#E5E6DF] transition relative"
+            className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#EFEFEA] border border-gray-100 shadow-sm flex items-center justify-center cursor-pointer hover:bg-[#E5E6DF] transition relative"
             aria-label="Notifikasi"
           >
             {/* Bell icon */}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#555" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="w-[18px] h-[18px] sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="#555" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
               <path d="M13.73 21a2 2 0 0 1-3.46 0" />
             </svg>
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-4.5 h-4.5 bg-[#D96B60] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 sm:w-4.5 sm:h-4.5 bg-[#D96B60] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                 {unreadCount}
               </span>
             )}
@@ -94,7 +94,7 @@ export function Navbar({ className }: NavbarProps) {
 
           {/* Notification Popover */}
           {showNotif && (
-            <div className="absolute right-0 top-14 w-80 bg-white rounded-2xl shadow-lg border border-gray-100 z-50 overflow-hidden">
+            <div className="absolute right-0 top-12 sm:top-14 w-[min(20rem,calc(100vw-2rem))] bg-white rounded-2xl shadow-lg border border-gray-100 z-50 overflow-hidden">
               <div className="px-4 py-3 border-b border-gray-100">
                 <h3 className="text-sm font-semibold text-gray-800">Notifikasi</h3>
               </div>
@@ -142,7 +142,7 @@ export function Navbar({ className }: NavbarProps) {
           <button
             type="button"
             onClick={() => { setShowProfile(!showProfile); setShowNotif(false); }}
-            className="w-12 h-12 rounded-full bg-[#6E8143] shadow-sm flex items-center justify-center cursor-pointer hover:bg-[#5E7036] transition text-white text-sm font-bold"
+            className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-[#6E8143] shadow-sm flex items-center justify-center cursor-pointer hover:bg-[#5E7036] transition text-white text-xs sm:text-sm font-bold shrink-0"
             aria-label="Profil"
           >
             {dummyProfile.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
@@ -150,7 +150,7 @@ export function Navbar({ className }: NavbarProps) {
 
           {/* Profile Popover */}
           {showProfile && (
-            <div className="absolute right-0 top-14 w-64 bg-white rounded-2xl shadow-lg border border-gray-100 z-50 overflow-hidden">
+            <div className="absolute right-0 top-12 sm:top-14 w-[min(16rem,calc(100vw-2rem))] bg-white rounded-2xl shadow-lg border border-gray-100 z-50 overflow-hidden">
               <div className="px-4 py-4 border-b border-gray-100 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-[#6E8143] flex items-center justify-center text-white text-xs font-bold shrink-0">
                   {dummyProfile.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}

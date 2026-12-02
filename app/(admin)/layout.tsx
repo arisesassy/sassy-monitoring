@@ -11,7 +11,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <SessionControlProvider>
         <TelemetryProvider>
           <NotificationsProvider>
-            <main className="min-h-screen bg-[#F6F7F2] p-6 md:p-8 pb-16 flex justify-center">
+            <main className="min-h-screen bg-[#F6F7F2] px-4 py-5 sm:p-6 md:p-8 pb-16 flex justify-center">
               <div className="w-full max-w-[1280px] flex flex-col gap-6">
                 <Navbar />
                 {children}
