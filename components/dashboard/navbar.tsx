@@ -49,8 +49,8 @@ export function Navbar({ className }: NavbarProps) {
   }, []);
 
   return (
-    <header className={cn("w-full flex items-center justify-between relative px-2 mb-2", className)}>
-      <div className="flex-1" />
+    <header className={cn("w-full min-h-12 flex items-center justify-between gap-3 relative", className)}>
+      <div className="hidden sm:block sm:flex-1" />
       <nav className="bg-[#FAFAF7] rounded-full p-1.5 flex items-center shadow-sm border border-gray-100">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
@@ -59,9 +59,9 @@ export function Navbar({ className }: NavbarProps) {
               key={item.href}
               href={item.href}
               className={cn(
-                "font-medium px-8 py-2.5 rounded-full text-sm sm:text-base transition",
+                "font-medium px-4 sm:px-7 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm whitespace-nowrap transition-colors",
                 isActive
-                  ? "bg-[#6E8143] text-white shadow-sm tracking-wide"
+                  ? "bg-[#6E8143] text-white shadow-sm"
                   : "text-gray-600 hover:text-gray-900"
               )}
             >
@@ -71,7 +71,7 @@ export function Navbar({ className }: NavbarProps) {
         })}
       </nav>
 
-      <div className="flex-1 flex justify-end items-center gap-3">
+      <div className="sm:flex-1 flex justify-end items-center gap-2.5 sm:gap-3">
         {/* Notification Icon */}
         <div ref={notifRef} className="relative">
           <button
