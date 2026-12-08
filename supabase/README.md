@@ -18,21 +18,37 @@ NEXT_PUBLIC_FASTAPI_URL=https://your-fastapi-app.onrender.com
 
 ## 3. Jalankan SQL Schema & Migrasi
 
-1. Buka **SQL Editor** di dashboard Supabase: `https://app.supabase.com/project/_/sql`
-2. Copy-paste seluruh isi file `supabase/schema.sql`, lalu **Run**.
-3. Copy-paste seluruh isi file `supabase/migrations/20261027000000_session_control.sql`, lalu **Run**.
-4. Copy-paste seluruh isi file `supabase/migrations/20261128000000_telemetry_water_level_drop.sql`, lalu **Run**.
+CLI Supabase sudah terpasang sebagai devDependency. Migrasi remote dijalankan dengan:
 
-Migrasi ini akan:
-- Menambahkan status `Jeda` pada constraint `telemetry.machine_status`
-- Membuat tabel `session_control` (kontrol live dashboard → ESP32)
-- Mengaktifkan Realtime untuk `session_control`
-- Memperketat akses tulis `sessions` dan `pid_parameters` hanya untuk user `authenticated`
+```bash
+npm run db:push     # terapkan supabase/migrations/* ke project linked
+npm run db:status   # cek migrasi mana yang sudah/belum masuk
+```
 
-Migrasi `20261128000000_telemetry_water_level_drop.sql` akan:
-- Menghapus kolom `telemetry.water_level` sepenuhnya karena firmware ESP32 tidak menggunakan sensor level air dan dashboard tidak lagi menampilkannya
+Butuh kredensial (sekali saja):
 
-Script schema awal akan:
+```bash
+npx supabase login
+# atau set SUPABASE_ACCESS_TOKEN
+npx supabase link --project-ref kvxqbuhzkluxeeyhvliy
+# link akan meminta database password project
+```
+
+`supabase db push` **hanya** menjalankan isi `supabase/migrations/` berurutan
+sesuai timestamp. `supabase/schema.sql` tidak dieksekusi oleh `db push`; file
+itu hanya setup awal untuk project kosong (bisa ditempel di SQL Editor).
+
+Migrasi yang sudah ada:
+- `20261027000000_session_control.sql` — tabel `session_control`, status `Jeda`
+- `20261128000000_telemetry_water_level_drop.sql` — hapus `telemetry.water_level`
+- `20261208000000_contract_alignment.sql` — samakan dengan kontrak firmware:
+  status `Siap/Proses/LOCKOUT/SELESAI`, material `KAIN/KULIT`, durasi 30–240,
+  `telemetry.machine_status` menerima `LOCKOUT`
+
+`water_level` tetap tidak ada. Firmware **tidak boleh** mengirim field itu ke
+PostgREST; kolom tak dikenal membuat seluruh insert gagal.
+
+Script schema awal (jalankan manual di SQL Editor untuk project baru) akan:
 - Membuat tabel `telemetry`, `pid_parameters`, `sessions`
 - Enable Row Level Security (RLS)
 - Enable Realtime untuk `telemetry` dan `pid_parameters`
@@ -61,11 +77,11 @@ Di **Database → Replication**, pastikan publikasi `supabase_realtime` include 
 | `temp_target` | NUMERIC(5,2) | Target suhu |
 | `process_progress` | NUMERIC(5,2) | Progres proses (%) |
 | `remaining_time_seconds` | INTEGER | Sisa waktu (detik) |
-| `machine_status` | VARCHAR(50) | `Mesin Mati`, `Mesin Siap`, `Sedang Proses`, `Jeda`, `Selesai` |
+| `machine_status` | VARCHAR(50) | `Sedang Proses`, `LOCKOUT`, `Selesai` |
 | `burner1_active` | BOOLEAN | Burner 1 nyala |
 | `burner2_active` | BOOLEAN | Burner 2 nyala |
 | `pid_output_percent` | NUMERIC(5,2) | Output PID (%) |
-| `material_type` | VARCHAR(20) | 'Kain' atau 'Kulit' |
+| `material_type` | VARCHAR(20) | `KAIN` atau `KULIT` |
 | `duration_minutes` | INTEGER | Durasi sesi (menit) |
 
 **Realtime**: Enabled via `postgres_changes` subscription
@@ -104,10 +120,10 @@ Di **Database → Replication**, pastikan publikasi `supabase_realtime` include 
 | Kolom | Tipe | Deskripsi |
 |-------|------|-----------|
 | `id` | INT | Selalu `1` (satu baris kontrol) |
-| `status` | VARCHAR(20) | `idle`, `running`, `paused`, `stopped` |
+| `status` | VARCHAR(20) | `Siap`, `Proses`, `LOCKOUT`, `SELESAI` |
 | `target_temp` | NUMERIC(5,2) | Target suhu dari dashboard |
 | `duration_minutes` | INTEGER | Durasi sesi |
-| `material_type` | VARCHAR(20) | 'Kain' atau 'Kulit' |
+| `material_type` | VARCHAR(20) | `KAIN` atau `KULIT` |
 | `version` | BIGINT | Unix timestamp detik saat update |
 | `updated_by` | VARCHAR(20) | `web` untuk dashboard |
 | `updated_at` | TIMESTAMPTZ | Waktu update terakhir |
@@ -207,7 +223,7 @@ curl -X POST "https://your-project.supabase.co/rest/v1/telemetry" \
     "burner1_active": true,
     "burner2_active": false,
     "pid_output_percent": 42.5,
-    "material_type": "Kain",
+    "material_type": "KAIN",
     "duration_minutes": 120
   }'
 ```
