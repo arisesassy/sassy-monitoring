@@ -51,3 +51,7 @@ venv/
 /references/
 
 CLAUDE.md
+AGENTS.md
+FIRMWARE_CHANGELOG.md
+.agents/
+opencode.json
