@@ -33,7 +33,7 @@ const NotificationsContext = createContext<NotificationsContextType>({
 });
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
-  const { telemetry } = useTelemetry();
+  const { telemetry, isDeviceOnline, hasDevicePresence } = useTelemetry();
   const { control } = useSessionControl();
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
@@ -54,6 +54,17 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const telemetryAt = telemetry?.timestamp
     ? new Date(telemetry.timestamp)
     : new Date();
+
+  if (!isDeviceOnline) {
+    notifications.push({
+      id: "device-offline",
+      type: hasDevicePresence ? "error" : "warn",
+      text: hasDevicePresence
+        ? "ESP32 terputus. Heartbeat terakhir lebih dari 25 detik lalu — perintah belum akan diterima alat."
+        : "Menunggu heartbeat ESP32. Pastikan alat menyala dan terhubung ke jaringan.",
+      createdAt: telemetryAt,
+    });
+  }
 
   if (pauseAlert) {
     notifications.push({

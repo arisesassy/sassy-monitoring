@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { usePidParameters } from "@/lib/hooks/use-pid-parameters";
 import { useTelemetry } from "@/lib/hooks/use-telemetry";
+import { toastPromise } from "@/lib/toast-helpers";
 
 function safeNum(val: unknown, fallback: number): number {
   const n = Number(val);
@@ -63,7 +64,6 @@ function CompareRow({
 
 export function PidControl() {
   const [isTraining, setIsTraining] = useState(false);
-  const [trainError, setTrainError] = useState<string | null>(null);
   const { telemetry, isDeviceOnline, isStandby, displayMachineStatus } =
     useTelemetry();
   const { activeParams, pendingParams, hasPending, approvePending, rejectPending } = usePidParameters();
@@ -78,9 +78,8 @@ export function PidControl() {
 
   async function handleUpdatePID() {
     setIsTraining(true);
-    setTrainError(null);
 
-    try {
+    const promise = (async () => {
       const { supabase } = await import("@/lib/supabase");
       const {
         data: { session },
@@ -108,15 +107,19 @@ export function PidControl() {
           result?.error || `Gagal melatih model (HTTP ${response.status})`
         );
       }
-    } catch (err: unknown) {
-      setTrainError(
-        err instanceof Error
-          ? err.message
-          : "Terjadi kesalahan saat melatih PID."
-      );
-    } finally {
-      setIsTraining(false);
-    }
+    })();
+
+    toastPromise(promise, {
+      loading: "Melatih model PID...",
+      success: "Parameter baru siap untuk review",
+      error: (err) => err.message || "Gagal melatih model",
+    });
+
+    // Tangani kedua cabang supaya tidak ada unhandled rejection dari chain ini.
+    promise.then(
+      () => setIsTraining(false),
+      () => setIsTraining(false)
+    );
   }
 
   async function handleApprove() {
@@ -188,11 +191,6 @@ export function PidControl() {
               "✦ Update PID"
             )}
           </button>
-          {trainError && (
-            <p className="mt-2 text-[11px] font-medium text-[#D96B60] leading-snug">
-              {trainError}
-            </p>
-          )}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 mt-3">

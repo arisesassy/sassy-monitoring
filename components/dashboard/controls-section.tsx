@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { toastSuccess, toastError } from "@/lib/toast-helpers";
 
 export function ControlsSection() {
   const {
@@ -51,7 +52,6 @@ export function ControlsSection() {
     }
     return String(DURATION_MIN);
   });
-  const [actionError, setActionError] = useState<string | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
 
   const machineStatus = displayMachineStatus;
@@ -108,11 +108,9 @@ export function ControlsSection() {
 
   async function handleStartConfirm() {
     if (!canStart) {
-      setActionError("Kondisi belum aman untuk memulai. Periksa air dan koneksi.");
+      toastError("Kondisi belum aman untuk memulai. Periksa air dan koneksi.");
       return;
     }
-
-    setActionError(null);
 
     try {
       await updateControl({
@@ -122,8 +120,9 @@ export function ControlsSection() {
         material_type: material,
       });
       setShowConfirm(false);
+      toastSuccess("Perintah mulai dikirim ke ESP32");
     } catch (err) {
-      setActionError(
+      toastError(
         err instanceof Error ? err.message : "Gagal mengirim perintah Mulai."
       );
     }
@@ -132,8 +131,6 @@ export function ControlsSection() {
   async function handlePauseResume() {
     if (!canPauseResume) return;
 
-    setActionError(null);
-
     try {
       await updateControl({
         status: isRunning ? "paused" : "running",
@@ -141,15 +138,15 @@ export function ControlsSection() {
         duration_minutes: safeDuration,
         material_type: material,
       });
+      toastSuccess(isRunning ? "Proses dijeda" : "Proses dilanjutkan");
     } catch (err) {
-      setActionError(
+      toastError(
         err instanceof Error ? err.message : "Gagal mengubah status proses."
       );
     }
   }
 
   async function handleStop() {
-    setActionError(null);
     setShowConfirm(false);
 
     try {
@@ -159,8 +156,9 @@ export function ControlsSection() {
         duration_minutes: safeDuration,
         material_type: material,
       });
+      toastSuccess("Perintah stop dikirim");
     } catch (err) {
-      setActionError(
+      toastError(
         err instanceof Error ? err.message : "Gagal menghentikan proses."
       );
     }
@@ -168,7 +166,6 @@ export function ControlsSection() {
 
   function handleStartClick() {
     if (!canStart) return;
-    setActionError(null);
     setShowConfirm(true);
   }
 
@@ -183,7 +180,6 @@ export function ControlsSection() {
     );
 
     setDurationInput(String(next));
-    setActionError(null);
   }
 
   return (
@@ -272,7 +268,6 @@ export function ControlsSection() {
                   value={durationInput}
                   onChange={(event) => {
                     setDurationInput(event.target.value);
-                    setActionError(null);
                   }}
                   disabled={inputsLocked || isSaving}
                   aria-invalid={!durationValid}
@@ -452,32 +447,21 @@ export function ControlsSection() {
 
       {/* Alasan blokir diletakkan di luar grid kartu supaya tinggi kartu
           PID/burner tidak ikut melar saat ada peringatan. */}
-      {(actionError || (!isRunning && blockers.length > 0)) && (
+      {!isRunning && blockers.length > 0 && (
         <div className="rounded-2xl border border-[#E9C3BC] bg-[#FDF1EE] px-4 py-3">
           <p className="text-[10px] font-bold uppercase tracking-wide text-[#9C4A3F]">
-            {actionError
-              ? "Perintah gagal"
-              : pausedSession
-                ? "Belum bisa dilanjutkan"
-                : "Belum bisa dimulai"}
+            {pausedSession ? "Belum bisa dilanjutkan" : "Belum bisa dimulai"}
           </p>
-          {actionError && (
-            <p className="mt-1 text-[11px] font-medium leading-snug text-[#9C4A3F]">
-              {actionError}
-            </p>
-          )}
-          {!isRunning && blockers.length > 0 && (
-            <ul className="mt-1 space-y-1">
-              {blockers.map((blocker) => (
-                <li
-                  key={blocker}
-                  className="text-[11px] font-medium leading-snug text-[#9C4A3F]"
-                >
-                  {blocker}
-                </li>
-              ))}
-            </ul>
-          )}
+          <ul className="mt-1 space-y-1">
+            {blockers.map((blocker) => (
+              <li
+                key={blocker}
+                className="text-[11px] font-medium leading-snug text-[#9C4A3F]"
+              >
+                {blocker}
+              </li>
+            ))}
+          </ul>
           {sessionActive && !isDeviceOnline && (
             <p className="mt-1 text-[11px] font-medium leading-snug text-[#9C4A3F]">
               ESP32 terputus — status sesi terakhir tersimpan. Stop/Reset tetap
@@ -495,11 +479,9 @@ export function ControlsSection() {
         durationValid={durationValid}
         online={online}
         isSaving={isSaving}
-        error={actionError}
         onClose={() => {
           if (!isSaving) {
             setShowConfirm(false);
-            setActionError(null);
           }
         }}
         onConfirm={handleStartConfirm}

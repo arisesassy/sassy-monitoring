@@ -272,6 +272,13 @@
     padding-block: 3rem;
   }
   [data-hero-stage] { border-radius: 24px; }
+
+  /* Toast tidak boleh meluncur/melebar saat user minta gerak minimal. */
+  .sassy-toast,
+  .sassy-toast * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .hero-stage {

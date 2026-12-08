@@ -1,19 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useIdleTimer } from "@/lib/hooks/use-idle-timer";
+import { toastPersistent, dismissToast } from "@/lib/toast-helpers";
 
 export function IdleMonitor() {
   useIdleTimer();
-  const [showWarning, setShowWarning] = useState(false);
+  const toastIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     function handleWarning() {
-      setShowWarning(true);
+      if (!toastIdRef.current) {
+        toastIdRef.current = toastPersistent(
+          "Sesi akan berakhir dalam 2 menit. Gerakkan mouse atau tekan tombol untuk tetap login.",
+          "clock"
+        );
+      }
     }
 
     function handleActivity() {
-      if (showWarning) setShowWarning(false);
+      if (toastIdRef.current) {
+        dismissToast(toastIdRef.current);
+        toastIdRef.current = null;
+      }
     }
 
     window.addEventListener("idle-warning", handleWarning);
@@ -24,22 +33,9 @@ export function IdleMonitor() {
       window.removeEventListener("idle-warning", handleWarning);
       document.removeEventListener("mousedown", handleActivity);
       document.removeEventListener("keydown", handleActivity);
+      if (toastIdRef.current) dismissToast(toastIdRef.current);
     };
-  }, [showWarning]);
+  }, []);
 
-  if (!showWarning) return null;
-
-  return (
-    <div
-      role="alert"
-      className="fixed bottom-4 right-4 z-[999] max-w-sm rounded-2xl border border-[#E9C3BC] bg-[#FDF1EE] p-4 shadow-lg"
-    >
-      <p className="text-xs font-bold uppercase tracking-wider text-[#9C4A3F]">
-        Sesi Akan Berakhir
-      </p>
-      <p className="mt-1 text-xs font-medium text-[#9C4A3F]">
-        Tidak ada aktivitas dalam 28 menit. Gerakkan mouse atau tekan tombol untuk tetap login.
-      </p>
-    </div>
-  );
+  return null;
 }

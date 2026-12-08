@@ -2,51 +2,68 @@
 
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { toastSuccess, toastError } from "@/lib/toast-helpers";
 
 interface UserManagementCardProps {
   initialName?: string;
   initialUsername?: string;
+  onNameSaved?: (name: string) => void;
+}
+
+function initialsOf(value: string) {
+  const parts = value.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "AD";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 export function UserManagementCard({
   initialName = "Operator",
   initialUsername = "operator",
+  onNameSaved,
 }: UserManagementCardProps) {
   const [name, setName] = useState(initialName);
   const [password, setPassword] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setIsSaving(true);
-    setMessage(null);
 
     try {
+      const trimmedName = name.trim();
+
+      if (!trimmedName) {
+        toastError("Nama tampilan tidak boleh kosong");
+        setIsSaving(false);
+        return;
+      }
+
       const updates: { data?: Record<string, unknown>; password?: string } = {};
 
-      // Update user metadata (name) & username
-      if (name !== initialName) {
-        updates.data = { display_name: name };
+      if (trimmedName !== initialName) {
+        updates.data = { display_name: trimmedName };
       }
 
       if (Object.keys(updates).length > 0) {
-        await supabase.auth.updateUser(updates);
+        const { error } = await supabase.auth.updateUser(updates);
+        if (error) throw new Error(error.message);
       }
 
       // Update password jika diisi
       if (password.trim()) {
-        await supabase.auth.updateUser({ password });
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw new Error(error.message);
       }
 
+      setName(trimmedName);
+      onNameSaved?.(trimmedName);
       setPassword("");
-      setMessage({ type: "success", text: "✓ Perubahan berhasil disimpan" });
-      setTimeout(() => setMessage(null), 2500);
+      toastSuccess("Perubahan berhasil disimpan");
     } catch (err) {
-      setMessage({
-        type: "error",
-        text: err instanceof Error ? err.message : "Gagal menyimpan perubahan",
-      });
+      toastError(
+        err instanceof Error ? err.message : "Gagal menyimpan perubahan"
+      );
     } finally {
       setIsSaving(false);
     }
@@ -55,26 +72,33 @@ export function UserManagementCard({
   function handleReset() {
     setName(initialName);
     setPassword("");
-    setMessage(null);
   }
 
   return (
     <section className="md:col-span-7 bg-[#F4F5F0] rounded-3xl p-8 sm:p-9 shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#ECEEE7]">
       {/* Header */}
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-[#556338] tracking-tight">Profil Pengguna</h2>
-        <p className="text-sm text-[#7F876E] mt-1">User management dilakukan oleh administrator di Supabase</p>
+        <h2 className="text-2xl font-bold text-[#556338] tracking-tight">
+          Profil Pengguna
+        </h2>
+        <p className="text-sm text-[#7F876E] mt-1">
+          User management dilakukan oleh administrator di Supabase
+        </p>
       </div>
 
       {/* Active User Row */}
       <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#DCDDD8]">
         <div className="flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-full bg-[#728248] flex items-center justify-center text-white font-bold text-sm shrink-0">
-            {name.slice(0, 2).toUpperCase()}
+            {initialsOf(name)}
           </div>
           <div>
-            <h3 className="text-lg font-bold text-[#4B5731] leading-snug">{name}</h3>
-            <p className="text-sm text-[#7F876E]">@{initialUsername}</p>
+            <h3 className="text-lg font-bold text-[#4B5731] leading-snug">
+              {name || "Memuat…"}
+            </h3>
+            <p className="text-sm text-[#7F876E]">
+              @{initialUsername || "memuat"}
+            </p>
           </div>
         </div>
         <span className="bg-[#728248] text-white text-xs font-semibold px-4 py-1 rounded-full shadow-sm">
@@ -86,7 +110,10 @@ export function UserManagementCard({
       <form className="space-y-4" onSubmit={handleSubmit}>
         {/* Field: Nama */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-[#657053]" htmlFor="nama">
+          <label
+            className="text-sm font-medium text-[#657053]"
+            htmlFor="nama"
+          >
             Nama Tampilan
           </label>
           <input
@@ -102,7 +129,10 @@ export function UserManagementCard({
 
         {/* Field: Password */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-[#657053]" htmlFor="password">
+          <label
+            className="text-sm font-medium text-[#657053]"
+            htmlFor="password"
+          >
             Password Baru
           </label>
           <input
@@ -116,17 +146,6 @@ export function UserManagementCard({
             className="w-full h-10 px-5 rounded-full border-[1.5px] border-[#A8B294] focus:border-[#728248] focus:ring-2 focus:ring-[#728248]/15 outline-none text-sm text-[#3F482B] bg-transparent transition placeholder:text-gray-400 placeholder:text-xs disabled:opacity-60 disabled:cursor-not-allowed"
           />
         </div>
-
-        {/* Message */}
-        {message && (
-          <p
-            className={`text-xs font-semibold ${
-              message.type === "success" ? "text-[#556338]" : "text-[#D96B60]"
-            }`}
-          >
-            {message.text}
-          </p>
-        )}
 
         {/* Form Actions */}
         <div className="flex items-center gap-4 pt-4">

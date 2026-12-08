@@ -12,7 +12,6 @@ interface StartConfirmDialogProps {
   durationValid: boolean;
   online: boolean;
   isSaving: boolean;
-  error: string | null;
   onClose: () => void;
   onConfirm: () => void;
 }
@@ -25,7 +24,6 @@ export function StartConfirmDialog({
   durationValid,
   online,
   isSaving,
-  error,
   onClose,
   onConfirm,
 }: StartConfirmDialogProps) {
@@ -123,21 +121,11 @@ export function StartConfirmDialog({
           </div>
         </dl>
 
-        <div className="mt-3 space-y-2">
-          {!online && (
-            <p className="rounded-xl border border-[#E9C3BC] bg-[#FDF1EE] px-3 py-2 text-[11px] font-semibold text-[#9C4A3F]">
-              ESP32 offline. Tunggu koneksi pulih sebelum memulai.
-            </p>
-          )}
-          {error && (
-            <p
-              aria-live="polite"
-              className="rounded-xl border border-[#E9C3BC] bg-[#FDF1EE] px-3 py-2 text-[11px] font-semibold text-[#9C4A3F]"
-            >
-              {error}
-            </p>
-          )}
-        </div>
+        {!online && (
+          <p className="mt-3 rounded-xl border border-[#E9C3BC] bg-[#FDF1EE] px-3 py-2 text-[11px] font-semibold text-[#9C4A3F]">
+            ESP32 offline. Tunggu koneksi pulih sebelum memulai.
+          </p>
+        )}
 
         <div className="mt-5 grid grid-cols-2 gap-3">
           <button

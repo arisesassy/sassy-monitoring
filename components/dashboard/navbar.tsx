@@ -5,16 +5,27 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useNotifications } from "@/lib/hooks/use-notifications";
+import { supabase } from "@/lib/supabase";
 
 interface NavbarProps {
   className?: string;
 }
 
-const dummyProfile = {
-  name: "Admin SASSY",
-  email: "admin@sassy.local",
-  role: "Administrator",
-};
+interface SessionUser {
+  name: string;
+  email: string;
+  role: string;
+}
+
+function initialsOf(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => word[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
 
 function formatNotifTime(date: Date) {
   const diff = Date.now() - date.getTime();
@@ -29,6 +40,7 @@ export function Navbar({ className }: NavbarProps) {
   const { notifications, unreadCount, dismiss } = useNotifications();
   const [showNotif, setShowNotif] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [user, setUser] = useState<SessionUser | null>(null);
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -37,6 +49,45 @@ export function Navbar({ className }: NavbarProps) {
     { label: "Riwayat", href: "/history" },
     { label: "Akun", href: "/profile" },
   ];
+
+  // Ambil identitas user yang sedang login, bukan placeholder.
+  useEffect(() => {
+    let active = true;
+
+    supabase.auth
+      .getUser()
+      .then(({ data }) => {
+        const current = data.user;
+        if (!active || !current) return;
+
+        const meta = current.user_metadata ?? {};
+        const displayName =
+          (meta.display_name as string | undefined) ||
+          (meta.full_name as string | undefined) ||
+          current.email?.split("@")[0] ||
+          "Admin";
+        const role =
+          (current.app_metadata?.role as string | undefined) || "Administrator";
+
+        setUser({
+          name: displayName,
+          email: current.email ?? "",
+          role,
+        });
+      })
+      .catch(() => {
+        /* biarkan fallback inisial tampil */
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const displayName = user?.name ?? "Admin";
+  const displayEmail = user?.email ?? "";
+  const displayRole = user?.role ?? "Administrator";
+  const initials = initialsOf(displayName) || "AD";
 
   // Close popover on outside click
   useEffect(() => {
@@ -78,10 +129,16 @@ export function Navbar({ className }: NavbarProps) {
             type="button"
             onClick={() => { setShowNotif(!showNotif); setShowProfile(false); }}
             className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#EFEFEA] border border-gray-100 shadow-sm flex items-center justify-center cursor-pointer hover:bg-[#E5E6DF] transition relative"
-            aria-label="Notifikasi"
+            aria-label={
+              unreadCount > 0
+                ? `Notifikasi, ${unreadCount} belum dibaca`
+                : "Notifikasi"
+            }
+            aria-haspopup="true"
+            aria-expanded={showNotif}
           >
             {/* Bell icon */}
-            <svg className="w-[18px] h-[18px] sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="#555" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg className="w-[18px] h-[18px] sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke={unreadCount > 0 ? "#6E8143" : "#555"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
               <path d="M13.73 21a2 2 0 0 1-3.46 0" />
             </svg>
@@ -112,7 +169,9 @@ export function Navbar({ className }: NavbarProps) {
                       <span
                         className={cn(
                           "w-2 h-2 rounded-full mt-1 shrink-0",
-                          n.type === "warn" ? "bg-[#D96B60]" : "bg-[#6E8143]"
+                          n.type === "warn" || n.type === "error"
+                            ? "bg-[#D96B60]"
+                            : "bg-[#6E8143]"
                         )}
                       />
                       <div className="min-w-0 flex-1">
@@ -144,8 +203,10 @@ export function Navbar({ className }: NavbarProps) {
             onClick={() => { setShowProfile(!showProfile); setShowNotif(false); }}
             className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-[#6E8143] shadow-sm flex items-center justify-center cursor-pointer hover:bg-[#5E7036] transition text-white text-xs sm:text-sm font-bold shrink-0"
             aria-label="Profil"
+            aria-haspopup="true"
+            aria-expanded={showProfile}
           >
-            {dummyProfile.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
+            {initials}
           </button>
 
           {/* Profile Popover */}
@@ -153,15 +214,15 @@ export function Navbar({ className }: NavbarProps) {
             <div className="absolute right-0 top-12 sm:top-14 w-[min(16rem,calc(100vw-2rem))] bg-white rounded-2xl shadow-lg border border-gray-100 z-50 overflow-hidden">
               <div className="px-4 py-4 border-b border-gray-100 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-[#6E8143] flex items-center justify-center text-white text-xs font-bold shrink-0">
-                  {dummyProfile.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
+                  {initials}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-gray-800 truncate">{dummyProfile.name}</p>
-                  <p className="text-[11px] text-gray-500 truncate">{dummyProfile.email}</p>
+                  <p className="text-sm font-semibold text-gray-800 truncate">{displayName}</p>
+                  <p className="text-[11px] text-gray-500 truncate">{displayEmail}</p>
                 </div>
               </div>
               <div className="px-4 py-2">
-                <p className="text-[11px] text-gray-400 font-medium">{dummyProfile.role}</p>
+                <p className="text-[11px] text-gray-400 font-medium">{displayRole}</p>
               </div>
               <div className="border-t border-gray-100">
                 <Link
@@ -174,7 +235,6 @@ export function Navbar({ className }: NavbarProps) {
                 <button
                   type="button"
                   onClick={async () => {
-                    const { supabase } = await import("@/lib/supabase");
                     await supabase.auth.signOut();
                     document.cookie = "sb-access-token=; path=/; max-age=0";
                     router.replace("/login");
