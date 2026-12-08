@@ -27,8 +27,12 @@ const SessionsContext = createContext<SessionsContextType>({
   isConnected: false,
 });
 
-export function SessionsProvider({ children }: { children: ReactNode }) {
-  const [sessions, setSessions] = useState<SessionItem[]>([]);
+/** DB menyimpan `KAIN`/`KULIT`; UI tetap memakai `Kain`/`Kulit`. */
+function toUiMaterial(value: unknown): "Kain" | "Kulit" {
+  return String(value ?? "").toUpperCase() === "KULIT" ? "Kulit" : "Kain";
+}
+
+export function SessionsProvider({ children }: { children: ReactNode }) {  const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isConnected, setIsConnected] = useState(false);
 
@@ -52,7 +56,7 @@ export function SessionsProvider({ children }: { children: ReactNode }) {
           id: String(row.id),
           code: row.session_code,
           timestamp: new Date(row.started_at).toLocaleString("id-ID"),
-          material: row.material_type as "Kain" | "Kulit",
+          material: toUiMaterial(row.material_type),
           targetTemp: Number(row.target_temp),
           durationMinutes: row.duration_minutes,
           status: row.status as "Selesai" | "Dihentikan",

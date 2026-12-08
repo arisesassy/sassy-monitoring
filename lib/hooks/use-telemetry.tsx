@@ -16,6 +16,7 @@ export type MachineStatus =
   | "Mesin Siap"
   | "Sedang Proses"
   | "Jeda"
+  | "LOCKOUT"
   | "Selesai";
 
 export interface TelemetryData {
@@ -330,8 +331,12 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
     isDeviceOnline &&
     (control?.status === "idle" || control?.status === "stopped");
 
+  // ponytail: kontrak firmware memakai LOCKOUT, UI lama masih memakai Jeda.
+  // Petakan di satu tempat sampai UI dashboard ikut kontrak.
   let displayMachineStatus: MachineStatus =
-    telemetry.machine_status || "Mesin Siap";
+    telemetry.machine_status === "LOCKOUT"
+      ? "Jeda"
+      : telemetry.machine_status || "Mesin Siap";
 
   if (!isDeviceOnline) {
     displayMachineStatus = "Mesin Mati";

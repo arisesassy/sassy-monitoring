@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS telemetry (
   process_progress NUMERIC(5,2) NOT NULL DEFAULT 0, -- Percentage (0-100)
   remaining_time_seconds INTEGER NOT NULL DEFAULT 0,
   
-  -- Machine state: 'Mesin Mati', 'Mesin Siap', 'Sedang Proses', 'Selesai'
+  -- Machine state (kontrak firmware): 'Sedang Proses', 'LOCKOUT', 'Selesai'
   machine_status VARCHAR(50) NOT NULL,
   burner1_active BOOLEAN NOT NULL DEFAULT false,
   burner2_active BOOLEAN NOT NULL DEFAULT false,
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS telemetry (
   pid_output_percent NUMERIC(5,2) NOT NULL DEFAULT 0,
   
   -- Session configuration
-  material_type VARCHAR(20) NOT NULL, -- 'Kain' or 'Kulit'
+  material_type VARCHAR(20) NOT NULL, -- 'KAIN' or 'KULIT'
   duration_minutes INTEGER NOT NULL,
   
   -- Indexes for query performance

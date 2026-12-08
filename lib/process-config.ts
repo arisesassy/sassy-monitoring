@@ -10,8 +10,8 @@ export const MATERIAL_PROFILES: Record<
 
 export const MATERIAL_OPTIONS: MaterialType[] = ["Kain", "Kulit"];
 
-export const DURATION_MIN = 60;
-export const DURATION_MAX = 120;
+export const DURATION_MIN = 30;
+export const DURATION_MAX = 240;
 export const DURATION_STEP = 5;
 
 export function normalizeMaterial(value: unknown): MaterialType {

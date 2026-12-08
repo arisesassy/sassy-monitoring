@@ -13,6 +13,49 @@ import { supabase } from "@/lib/supabase";
 
 export type SessionControlStatus = "idle" | "running" | "paused" | "stopped";
 
+/** Vocabulary status di `session_control` sesuai kontrak firmware. */
+type ContractStatus = "Siap" | "Proses" | "LOCKOUT" | "SELESAI";
+
+function fromDbStatus(value: unknown): SessionControlStatus {
+  switch (value) {
+    case "Proses":
+    case "running":
+      return "running";
+    case "LOCKOUT":
+    case "paused":
+      return "paused";
+    case "SELESAI":
+    case "stopped":
+      return "stopped";
+    default:
+      return "idle";
+  }
+}
+
+function toDbStatus(
+  status: SessionControlStatus,
+  current?: SessionControlStatus
+): ContractStatus {
+  switch (status) {
+    case "running":
+      return "Proses";
+    case "paused":
+      return "LOCKOUT";
+    case "stopped":
+      // Stop saat proses/lockout -> minta S3 LOCKOUT (abort); klik lagi saat
+      // sudah LOCKOUT/SELESAI -> reset ke Siap (kontrak: Siap dari LOCKOUT/DONE = reset).
+      return current === "running" ? "LOCKOUT" : "Siap";
+    default:
+      return "Siap";
+  }
+}
+
+/** DB menyimpan `KAIN`/`KULIT`; UI tetap memakai `Kain`/`Kulit`. */
+function fromDbMaterial(value: unknown): string | null {
+  if (typeof value !== "string" || !value) return null;
+  return value.toUpperCase() === "KULIT" ? "Kulit" : "Kain";
+}
+
 export interface SessionControlRow {
   id: number;
   status: SessionControlStatus;
@@ -52,8 +95,13 @@ export function SessionControlProvider({ children }: { children: ReactNode }) {
   const latestControlRef = useRef<SessionControlRow | null>(null);
 
   const commitControl = useCallback((row: SessionControlRow) => {
-    latestControlRef.current = row;
-    setControl(row);
+    const normalized: SessionControlRow = {
+      ...row,
+      status: fromDbStatus(row.status),
+      material_type: fromDbMaterial(row.material_type),
+    };
+    latestControlRef.current = normalized;
+    setControl(normalized);
   }, []);
 
   useEffect(() => {
@@ -127,10 +175,18 @@ export function SessionControlProvider({ children }: { children: ReactNode }) {
           currentVersion + 1
         );
 
+        const { status, material_type, ...rest } = patch;
+
         const { data, error } = await supabase
           .from("session_control")
           .update({
-            ...patch,
+            ...rest,
+            ...(status
+              ? { status: toDbStatus(status, latestControlRef.current?.status) }
+              : {}),
+            ...(material_type
+              ? { material_type: material_type.toUpperCase() }
+              : {}),
             version,
             updated_by: "web",
             updated_at: new Date().toISOString(),
