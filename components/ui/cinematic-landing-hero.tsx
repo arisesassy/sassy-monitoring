@@ -3,16 +3,35 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Flame, Thermometer } from "lucide-react";
+import { ArrowDown, Flame, Thermometer } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { OriginButton } from "@/components/ui/origin-button";
+import { HeroLeaves } from "@/components/ui/hero-leaves";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-const badgeStyle = "flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-[#1F281A]/80 px-3 py-3 text-xs font-semibold text-[#F8F9F5] shadow-[0_18px_36px_-18px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-xl md:justify-start md:gap-3 md:px-6 md:py-4 md:text-lg [&>svg]:size-4 [&>svg]:md:size-6";
+const specs = [
+  {
+    id: "suhu",
+    label: "Pemantauan suhu",
+    detail: "2× PT100 3-wire · MAX31865 · bus SPI",
+    icon: Thermometer,
+    position: "md:absolute md:-top-4 md:left-8",
+  },
+  {
+    id: "burner",
+    label: "Kendali burner",
+    detail: "TB6600 + NEMA17 · ball valve DN15 · 2 sensor api IR",
+    icon: Flame,
+    position: "md:absolute md:-top-4 md:right-8",
+  },
+] as const;
+
+const specStyle =
+  "flex w-full items-start gap-2 rounded-2xl border border-[#DCE0D4] bg-[#F8F9F5] px-3 py-2 text-[#2B3024] md:gap-3 md:px-4 md:py-3";
 
 export function CinematicHero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -22,29 +41,27 @@ export function CinematicHero() {
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const context = gsap.context(() => {
-        const title = "[data-hero-intro='title']";
         const detail = "[data-hero-intro='detail']";
         const copy = "[data-hero-copy]";
         const scene = "[data-hero-scene]";
         const badges = "[data-hero-badge]";
+        const cue = "[data-hero-cue]";
         const outro = "[data-hero-outro]";
         const device = "[data-hero-device]";
         const stage = "[data-hero-stage]";
+        const leaves = ".hero-leaf";
         const anchor = sectionRef.current!.querySelector<HTMLElement>("#perangkat")!;
 
-        gsap.set(title, { y: 26, filter: "blur(12px)" });
         gsap.set(detail, { y: 18 });
-        gsap.set("[data-hero-accent]", { clipPath: "inset(0 100% 0 0)" });
         gsap.set(scene, { y: () => window.innerHeight * 1.15 });
         gsap.set(stage, { scaleX: 0.92, scaleY: 0.82, borderRadius: 32 });
         // ponytail: perspective pada foto 2D; sisi alat baru memerlukan model GLB.
         gsap.set(device, { y: 90, z: -180, rotationX: 12, rotationY: -10, scale: 0.82, opacity: 0 });
-        gsap.set(badges, { y: 24, rotation: (index: number) => index % 2 ? 4 : -4, scale: 0.9, opacity: 0 });
+        gsap.set(badges, { y: 24, rotation: (index: number) => index % 2 ? 4 : -4, scale: 0.9, autoAlpha: 0 });
 
         const intro = gsap.timeline({ delay: 0.2 });
         intro
-          .to(title, { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.15, ease: "expo.out" })
-          .to("[data-hero-accent]", { clipPath: "inset(0 0% 0 0)", duration: 1.05, ease: "power4.inOut" }, "-=0.7")
+          .to("[data-hero-accent]", { clipPath: "inset(0 0% 0 0)", duration: 1.05, ease: "power4.inOut" })
           .to(detail, { opacity: 1, y: 0, duration: 0.75, stagger: 0.12, ease: "power3.out" }, "-=0.8");
 
         // Timeline scroll: teks keluar, alat masuk, badge menyusul, lalu semuanya memudar.
@@ -65,18 +82,46 @@ export function CinematicHero() {
 
         scroll
           .to(copy, { scale: 1.06, filter: "blur(16px)", duration: 0.2, ease: "power1.inOut" }, 0)
+          .to(cue, { opacity: 0, y: 10, duration: 0.12, ease: "power2.in" }, 0.02)
+          // Daun milik layar pertama saja: hilang sebelum stage meluas, jadi tak pernah terpotong tepi section.
+          .to(leaves, { autoAlpha: 0, duration: 0.16, ease: "none" }, 0.06)
           .to(scene, { y: 0, duration: 0.22, ease: "power2.inOut" }, 0)
           .to(stage, { scaleX: 1, scaleY: 1, borderRadius: 0, duration: 0.12, ease: "power2.inOut" }, 0.22)
           // Ganti teks hanya ketika wrapper memenuhi viewport; set bersifat reversible.
           .set(copy, { visibility: "hidden" }, 0.34)
           .set(outro, { visibility: "visible" }, 0.34)
           .to(device, { opacity: 1, y: 0, z: 0, rotationX: 0, rotationY: -2, scale: 1, duration: 0.16, ease: "power3.out" }, 0.3)
-          .to(badges, { opacity: 1, y: 0, rotation: 0, scale: 1, duration: 0.08, stagger: 0.025, ease: "power2.out" }, 0.42)
-          .to([device, badges], { opacity: 0, scale: 0.88, y: -24, duration: 0.12, ease: "power2.in" }, 0.66)
+          .to(badges, { autoAlpha: 1, y: 0, rotation: 0, scale: 1, duration: 0.08, stagger: 0.02, ease: "power2.out" }, 0.45)
+          .to([device, badges], { autoAlpha: 0, scale: 0.88, y: -24, duration: 0.12, ease: "power2.in" }, 0.66)
           .to(stage, { scaleX: 0.92, scaleY: 0.82, borderRadius: 32, duration: 0.1, ease: "power2.inOut" }, 0.78)
           .to(scene, { y: () => -window.innerHeight * 1.15, duration: 0.12, ease: "power2.inOut" }, 0.88);
         if (location.hash === "#perangkat") window.scrollTo(0, Number(anchor.dataset.scrollPosition));
-        return () => { delete anchor.dataset.scrollPosition; };
+
+        // Parallax pointer halus untuk dua glass badge; berhenti saat pointer kasar.
+        const stageEl = sectionRef.current!.querySelector<HTMLElement>(stage)!;
+        const movers = gsap.utils.toArray<HTMLElement>("[data-parallax]").map((element) => ({
+          x: gsap.quickTo(element, "x", { duration: 0.7, ease: "power3.out" }),
+          y: gsap.quickTo(element, "y", { duration: 0.7, ease: "power3.out" }),
+        }));
+        const onPointerMove = (event: PointerEvent) => {
+          if (event.pointerType !== "mouse") return;
+          const dx = (event.clientX / window.innerWidth) * 2 - 1;
+          const dy = (event.clientY / window.innerHeight) * 2 - 1;
+          stageEl.style.setProperty("--mx", `${(dx + 1) * 50}%`);
+          stageEl.style.setProperty("--my", `${(dy + 1) * 50}%`);
+          for (const mover of movers) {
+            mover.x(dx * 6);
+            mover.y(dy * 4);
+          }
+        };
+        window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+        return () => {
+          delete anchor.dataset.scrollPosition;
+          stageEl.style.removeProperty("--mx");
+          stageEl.style.removeProperty("--my");
+          window.removeEventListener("pointermove", onPointerMove);
+        };
       }, sectionRef);
 
       return () => context.revert();
@@ -91,10 +136,12 @@ export function CinematicHero() {
       data-hero
       className="relative flex min-h-[100dvh] flex-col overflow-hidden px-5 pb-5 sm:px-8 md:pb-8 lg:px-12"
     >
+      <HeroLeaves />
       <noscript>
         <style>{`
           [data-hero-intro],
           [data-hero-scene] { opacity: 1 !important; }
+          [data-hero-accent] { clip-path: none !important; }
           [data-hero-scene] {
             position: relative !important;
             transform: none !important;
@@ -117,7 +164,12 @@ export function CinematicHero() {
         <div className="max-w-[1200px]">
           <h1 data-hero-intro="title" className="text-[clamp(3.2rem,8.5vw,8rem)] font-semibold leading-[1.02] tracking-[-0.06em]">
             Pengukusan lebih{" "}
-            <span data-hero-accent className="inline-block text-[#6E8143]">terukur.</span>
+            <span
+              data-hero-accent
+              className="relative inline-block text-[#6E8143] after:absolute after:inset-x-0 after:-bottom-1 after:h-[2px] after:origin-left after:scale-x-0 after:bg-[#6E8143]/50 after:transition-transform after:duration-500 hover:after:scale-x-100"
+            >
+              terukur.
+            </span>
           </h1>
           <p data-hero-intro="detail" className="mt-5 max-w-[540px] text-base leading-relaxed text-[#4F5949] sm:text-lg">
             SASSY memantau suhu dan pembakaran saat mengukus kain dan kulit.
@@ -145,21 +197,37 @@ export function CinematicHero() {
             />
           </div>
 
-          <div className="mt-2 grid grid-cols-2 gap-2 md:mt-0 md:block">
-            <div data-hero-badge className="md:absolute md:-top-4 md:left-8">
-              <div className={badgeStyle}>
-                <Thermometer aria-hidden="true" className="shrink-0 text-[#C7D6A8]" strokeWidth={1.8} />
-                Pemantauan suhu
-              </div>
-            </div>
-            <div data-hero-badge className="md:absolute md:top-[6%] md:-right-4">
-              <div className={badgeStyle}>
-                <Flame aria-hidden="true" className="shrink-0 text-[#C7D6A8]" strokeWidth={1.8} />
-                Kendali burner
-              </div>
-            </div>
+          <div className="mt-2 grid grid-cols-1 items-start gap-2 sm:grid-cols-2 md:mt-0 md:block">
+            {specs.map((spec) => {
+              const Icon = spec.icon;
+              return (
+                <div key={spec.id} data-hero-badge className={spec.position}>
+                  <div data-parallax>
+                    <div className={specStyle}>
+                      <Icon aria-hidden="true" strokeWidth={1.8} className="mt-0.5 size-4 shrink-0 text-[#617438] md:size-5" />
+                      <div>
+                        <p className="text-xs font-semibold leading-snug md:text-sm">{spec.label}</p>
+                        <p className="mt-0.5 text-[10px] font-medium leading-snug text-[#4F5949] md:text-[11px]">
+                          {spec.detail}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
+      </div>
+
+      <div
+        data-hero-cue
+        className="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex justify-center"
+      >
+        <span className="flex items-center gap-2 text-xs font-medium text-[#5A644F]">
+          Gulir untuk lihat alat
+          <ArrowDown aria-hidden="true" className="hero-cue-arrow size-3.5" />
+        </span>
       </div>
 
       <div

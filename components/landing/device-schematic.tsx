@@ -87,8 +87,8 @@ const components: SchematicComponent[] = [
     shortName: "IO Expander",
     role: "Ekspansi 16 pin I/O via I2C",
     power: "3V3 (RESET → 3V3, A0–A2 → GND)",
-    x: 35.5,
-    y: 65,
+    x: 34.5,
+    y: 63,
     zoom: 2.4,
     summary: "Menambah port input/output agar keypad, tombol panel, ball valve, dan ignition tidak membebani pin ESP32-S3.",
     pins: [
@@ -105,7 +105,7 @@ const components: SchematicComponent[] = [
     role: "Input setpoint suhu & kendali lokal",
     power: "Dari GPA0–GPA7 MCP23017",
     x: 35,
-    y: 78,
+    y: 81,
     zoom: 2.2,
     summary: "Operator mengetik target suhu lalu menekan A untuk mulai, B untuk stop, atau C untuk reset lockout.",
     pins: [
@@ -267,8 +267,8 @@ export function DeviceSchematic() {
           Klik titik nomor pada gambar untuk melihat modul dan koneksi pinnya.
         </p>
 
-        <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-          <div className="overflow-hidden rounded-2xl border border-[#DCE0D4] bg-white">
+        <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-[#DCE0D4] bg-white">
             <div className="relative aspect-[2554/1664] w-full overflow-hidden bg-white">
               <div
                 className="relative h-full w-full origin-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
@@ -312,7 +312,7 @@ export function DeviceSchematic() {
                         onBlur={() => setHoveredId((cur) => (cur === item.id ? null : cur))}
                         onClick={() => setSelectedId((cur) => (cur === item.id ? null : item.id))}
                         className={cn(
-                          "flex size-8 cursor-pointer items-center justify-center rounded-full border text-xs font-bold tabular-nums shadow-md transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431] sm:size-9",
+                          "relative flex size-6 cursor-pointer items-center justify-center rounded-full border text-[11px] font-bold tabular-nums shadow-md transition-colors duration-200 after:absolute after:-inset-1.5 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431] sm:size-8 sm:text-xs",
                           isSelected
                             ? "border-[#2B3024] bg-[#536431] text-[#F8F9F5] ring-4 ring-[#6E8143]/30"
                             : "border-[#536431] bg-[#FAFAF7]/95 text-[#2B3024] hover:bg-[#536431] hover:text-[#F8F9F5]"
@@ -334,13 +334,13 @@ export function DeviceSchematic() {
                 })}
               </div>
 
-              <div className="absolute right-3 bottom-3 z-30 flex items-center gap-2 sm:right-4 sm:bottom-4">
+              <div className="absolute right-2.5 bottom-2.5 z-30 flex items-center gap-1.5 sm:right-4 sm:bottom-4 sm:gap-2">
                 {focusedItem && (
                   <button
                     type="button"
                     onClick={() => setSelectedId(null)}
                     aria-label="Kembali ke tampilan penuh"
-                    className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-[#CED5C3] bg-[#F8F9F5]/95 text-[#536431] shadow-sm backdrop-blur-sm transition-colors hover:bg-[#E4EAD9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431]"
+                    className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-[#CED5C3] bg-[#F8F9F5]/95 text-[#536431] shadow-sm backdrop-blur-sm transition-colors hover:bg-[#E4EAD9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431] sm:size-10"
                   >
                     <RotateCcw aria-hidden="true" className="size-4" />
                   </button>
@@ -351,7 +351,7 @@ export function DeviceSchematic() {
                     <button
                       type="button"
                       aria-label="Buka skematik perangkat dalam layar penuh"
-                      className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-[#CED5C3] bg-[#F8F9F5]/95 text-[#536431] shadow-sm backdrop-blur-sm transition-colors hover:bg-[#E4EAD9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431]"
+                      className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-[#CED5C3] bg-[#F8F9F5]/95 text-[#536431] shadow-sm backdrop-blur-sm transition-colors hover:bg-[#E4EAD9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431] sm:size-10"
                     >
                       <Expand aria-hidden="true" className="size-4" />
                     </button>
@@ -397,7 +397,7 @@ export function DeviceSchematic() {
             </div>
           </div>
 
-          <aside aria-label="Rincian modul skematik" className="rounded-2xl border border-[#DCE0D4] bg-[#FAFAF7] p-5 sm:p-6">
+          <aside aria-label="Rincian modul skematik" className="min-w-0 rounded-2xl border border-[#DCE0D4] bg-[#FAFAF7] p-5 sm:p-6">
             <div className="flex items-baseline gap-2">
               <span className="text-xs font-semibold tabular-nums text-[#6E8143]">
                 {(selectedIndex >= 0 ? selectedIndex : 0) + 1}

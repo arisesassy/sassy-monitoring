@@ -52,8 +52,27 @@ export function DeviceModel() {
   return (
     <section id="model-3d" aria-labelledby="model-title" className="mx-auto max-w-[1400px] px-5 pb-24 sm:px-8 md:pb-32 lg:px-12">
       <div className="border-t border-[#DCE0D4] pt-16">
-        <h2 id="model-title" className="text-[clamp(2rem,3.5vw,3.5rem)] font-semibold leading-tight tracking-[-0.05em]">Jelajahi perangkat</h2>
-        <p className="mt-4 max-w-[60ch] leading-7 text-[#4F5949]">Lihat bentuk SASSY dari berbagai sisi. Putar model untuk mengenali susunan perangkat lebih dekat.</p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="model-title" className="text-[clamp(2rem,3.5vw,3.5rem)] font-semibold leading-tight tracking-[-0.05em]">Jelajahi perangkat</h2>
+            <p className="mt-4 max-w-[60ch] leading-7 text-[#4F5949]">Putar model 3D untuk melihat susunan perangkat dari berbagai sisi.</p>
+          </div>
+          {enabled && loaded && !error && (
+            <button
+              type="button"
+              className={control}
+              onClick={() => {
+                if (viewer.current) {
+                  viewer.current.cameraOrbit = "35deg 75deg 105%";
+                  viewer.current.cameraTarget = "auto auto auto";
+                  viewer.current.jumpCameraToGoal();
+                }
+              }}
+            >
+              Reset tampilan
+            </button>
+          )}
+        </div>
         <div className={cn(
           "relative mt-8 h-[420px] overflow-hidden rounded-2xl border border-[#DCE0D4] sm:h-[560px]",
           enabled && registered && !error ? "model-stage" : "bg-[#EEF1E9]"
@@ -88,16 +107,16 @@ export function DeviceModel() {
             />
           )}
           {(!enabled || !loaded || error) && <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-3 px-4 text-center">
-            <p role="status" className="rounded-lg bg-[#F8F9F5] px-4 py-2 text-sm text-[#4F5949]">{error ? "Model belum dapat dimuat. Coba kembali." : enabled ? "Memuat model 3D…" : "Model interaktif · sekitar 1,4 MB"}</p>
+            {(enabled || error) && (
+              <p role="status" className="rounded-lg bg-[#F8F9F5] px-4 py-2 text-sm text-[#4F5949]">
+                {error ? "Model belum dapat dimuat." : "Memuat model 3D…"}
+              </p>
+            )}
             {(!enabled || error) && <button type="button" className={`${control} bg-[#F8F9F5]`} onClick={() => {
               if (error) { setEnabled(false); setError(false); setLoaded(false); }
               else setEnabled(true);
-            }}>{error ? "Kembali ke preview" : "Jelajahi 3D"}</button>}
+            }}>{error ? "Kembali ke preview" : "Muat model 3D"}</button>}
           </div>}
-        </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-sm text-[#4F5949]">Geser untuk memutar, scroll atau cubit untuk zoom. Pada ponsel, geser vertikal untuk menggulir halaman.</p>
-          <button type="button" className={control} disabled={!loaded || error} onClick={() => { if (viewer.current) { viewer.current.cameraOrbit = "35deg 75deg 105%"; viewer.current.cameraTarget = "auto auto auto"; viewer.current.jumpCameraToGoal(); } }}>Reset tampilan</button>
         </div>
       </div>
     </section>
