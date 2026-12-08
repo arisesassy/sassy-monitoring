@@ -24,18 +24,22 @@ interface NotificationsContextType {
   notifications: AppNotification[];
   unreadCount: number;
   dismiss: (id: string) => void;
+  /** Tandai semua notifikasi yang sedang tampil sudah dibaca. */
+  markAllRead: (ids: string[]) => void;
 }
 
 const NotificationsContext = createContext<NotificationsContextType>({
   notifications: [],
   unreadCount: 0,
   dismiss: () => {},
+  markAllRead: () => {},
 });
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { telemetry, isDeviceOnline, hasDevicePresence } = useTelemetry();
   const { control } = useSessionControl();
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+  const [readIds, setReadIds] = useState<Set<string>>(new Set());
 
   const isPaused =
     control?.status === "paused" ||
@@ -48,6 +52,17 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
   const dismiss = useCallback((id: string) => {
     setDismissed((prev) => new Set(prev).add(id));
+  }, []);
+
+  // Idempoten: kalau daftar id-nya sama, state tidak diganti, jadi tidak ada
+  // render berulang saat popover terbuka.
+  const markAllRead = useCallback((ids: string[]) => {
+    setReadIds((prev) => {
+      if (prev.size === ids.length && ids.every((id) => prev.has(id))) {
+        return prev;
+      }
+      return new Set(ids);
+    });
   }, []);
 
   const notifications: AppNotification[] = [];
@@ -82,12 +97,17 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     (notification) => !dismissed.has(notification.id)
   );
 
+  const unreadCount = visibleNotifications.filter(
+    (notification) => !readIds.has(notification.id)
+  ).length;
+
   return (
     <NotificationsContext.Provider
       value={{
         notifications: visibleNotifications,
-        unreadCount: visibleNotifications.length,
+        unreadCount,
         dismiss,
+        markAllRead,
       }}
     >
       {children}
