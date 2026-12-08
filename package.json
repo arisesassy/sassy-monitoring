@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:push": "supabase db push",
+    "db:push": "supabase db push --remote",
     "db:status": "supabase migration list --remote"
   },
   "dependencies": {
