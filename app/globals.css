@@ -143,6 +143,34 @@
     @apply font-sans;
     scrollbar-gutter: stable;
   }
+
+  /* Custom scrollbar: olive palette, ringan, desktop-only (mobile pakai native) */
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E8EEE0;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #6E8143;
+      border-radius: 10px;
+      border: 2px solid #E8EEE0;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #5E7036;
+    }
+    ::-webkit-scrollbar-thumb:active {
+      background: #4E5E2C;
+    }
+    /* Firefox */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #6E8143 #E8EEE0;
+    }
+  }
 }
 
 .custom-card {

@@ -8,8 +8,8 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      duration: 1.1,
+      easing: (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
       touchMultiplier: 2,
       wheelMultiplier: 1,
       smoothWheel: !reduce.matches,
