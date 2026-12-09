@@ -1,5 +1,5 @@
 const rawSiteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://sassy.biz.id";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.sassy.biz.id";
 
 export const siteUrl = rawSiteUrl.replace(/\/+$/, "");
 
