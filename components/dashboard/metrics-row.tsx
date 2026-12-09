@@ -23,7 +23,6 @@ export function MetricsRow() {
     telemetry,
     remainingSeconds,
     isDeviceOnline,
-    hasDevicePresence,
     hasReceivedData,
     isStandby,
     displayMachineStatus,
@@ -84,14 +83,6 @@ export function MetricsRow() {
           isMuted ? "bg-[#B9BDB1] text-white/75" : "bg-[#617438] text-white"
         )}
       >
-        {hasDevicePresence && (
-          <div
-            className={cn(
-              "absolute top-3 right-3 w-2 h-2 rounded-full",
-              isDeviceOnline ? "bg-green-400 animate-pulse" : "bg-[#E8A79F]"
-            )}
-          />
-        )}
         <h3 className={cn("text-sm font-medium", isMuted ? "text-white/70" : "text-white/90")}>
           Suhu Aktual
         </h3>
@@ -113,14 +104,14 @@ export function MetricsRow() {
 
       {/* Metric 2: Suhu Target */}
       <div className="custom-card p-6 shadow-sm flex flex-col justify-between h-[164px]">
-        <h3 className="text-gray-600 text-sm font-medium">Suhu Target</h3>
-        <div className="flex items-baseline text-neutral-800">
+        <h3 className="text-[#5B6250] text-sm font-medium">Suhu Target</h3>
+        <div className="flex items-baseline text-[#2B3024]">
           <span className="text-5xl font-bold tracking-tight">
             {Math.round(tempTarget)}
           </span>
-          <span className="text-2xl font-light ml-1 text-gray-500">°C</span>
+          <span className="text-2xl font-light ml-1 text-[#767E69]">°C</span>
         </div>
-        <p className="text-xs text-gray-500 font-normal">{targetSubtext}</p>
+        <p className="text-xs text-[#767E69] font-normal">{targetSubtext}</p>
       </div>
 
       {/* Metric 3: Sisa Waktu */}
@@ -130,20 +121,20 @@ export function MetricsRow() {
           isMuted && "bg-[#EFEFEA]"
         )}
       >
-        <h3 className={cn("text-sm font-medium", isMuted ? "text-gray-400" : "text-gray-600")}>
+        <h3 className={cn("text-sm font-medium", isMuted ? "text-[#9AA18F]" : "text-[#5B6250]")}>
           Sisa Waktu
         </h3>
         <div
           className={cn(
             "flex items-baseline",
-            isMuted ? "text-gray-400" : "text-[#546430]"
+            isMuted ? "text-[#9AA18F]" : "text-[#546430]"
           )}
         >
           <span className="text-4xl lg:text-[2.6rem] font-bold tracking-tight font-mono">
             {formatTime(shownRemainingSeconds)}
           </span>
         </div>
-        <p className="text-xs text-gray-500 font-normal">{timerSubtitle}</p>
+        <p className="text-xs text-[#767E69] font-normal">{timerSubtitle}</p>
       </div>
     </section>
   );

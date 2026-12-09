@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { Pause, Play, Square, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PidControl } from "./pid-control";
+import { DeviceStatusCard } from "./device-status-card";
 import { StartConfirmDialog } from "./start-confirm-dialog";
 import { useTelemetry } from "@/lib/hooks/use-telemetry";
 import { useSessionControl } from "@/lib/hooks/use-session-control";
@@ -12,7 +14,6 @@ import {
   DURATION_STEP,
   MATERIAL_OPTIONS,
   MATERIAL_PROFILES,
-  getProcessPhase,
   getTargetTemp,
   isValidDuration,
   normalizeMaterial,
@@ -28,13 +29,7 @@ import {
 import { toastSuccess, toastError } from "@/lib/toast-helpers";
 
 export function ControlsSection() {
-  const {
-    telemetry,
-    isDeviceOnline,
-    hasDevicePresence,
-    displayMachineStatus,
-    isStandby,
-  } = useTelemetry();
+  const { isDeviceOnline, displayMachineStatus } = useTelemetry();
   const { control, updateControl, isSaving } = useSessionControl();
 
   // Nilai awal diambil dari session_control. ControlsMount me-remount hanya
@@ -67,20 +62,9 @@ export function ControlsSection() {
     isPaused;
   const inputsLocked = sessionActive;
 
-  // Saat standby atau jeda, gas pasti tertutup. Jangan tampilkan status
-  // burner aktif dari row telemetri sesi lama.
-  const burnersTrusted = isDeviceOnline && !isStandby && !isPaused;
-  const burner1Active =
-    burnersTrusted && Boolean(telemetry?.burner1_active);
-  const burner2Active =
-    burnersTrusted && Boolean(telemetry?.burner2_active);
-  const bothBurnersActive = burner1Active && burner2Active;
-  const anyBurnerActive = burner1Active || burner2Active;
-
   const duration = Number(durationInput);
   const durationValid = isValidDuration(duration);
   const targetTemp = getTargetTemp(material);
-  const phase = isRunning ? getProcessPhase(telemetry) : null;
 
   const online = isDeviceOnline;
 
@@ -90,19 +74,15 @@ export function ControlsSection() {
   const canPauseResume = isRunning ? canPause : canResume;
   const canStop = !isSaving;
 
-  const blockers: string[] = [];
-  if (!isDeviceOnline) {
-    blockers.push(
-      hasDevicePresence
-        ? "ESP32 offline — heartbeat terakhir lebih dari 25 detik lalu."
-        : "Menunggu heartbeat ESP32. Pastikan alat menyala dan terhubung."
-    );
-  }
-  if (!durationValid && !pausedSession) {
-    blockers.push(
-      `Durasi harus berupa angka ${DURATION_MIN}–${DURATION_MAX} menit.`
-    );
-  }
+  const showDurationError = !durationValid && !pausedSession;
+
+  const offlineNote = !isDeviceOnline
+    ? sessionActive && pausedSession
+      ? "Alat terputus. Sesi terakhir tersimpan; Lanjut aktif setelah heartbeat masuk."
+      : sessionActive
+        ? "Alat terputus. Stop/Reset tetap dikirim dan dibaca saat alat tersambung lagi."
+        : "Alat terputus. Mulai aktif lagi setelah heartbeat masuk."
+    : null;
 
   const safeDuration = durationValid ? duration : DURATION_MIN;
 
@@ -191,13 +171,13 @@ export function ControlsSection() {
         {/* Process Control Column */}
         <div className="custom-card lg:col-span-4 p-5 shadow-sm flex flex-col justify-between min-h-[330px]">
           <div>
-            <h2 className="text-base font-semibold text-gray-800 mb-3">
+            <h2 className="text-base font-semibold text-[#2B3024] mb-3">
               Kontrol Proses
             </h2>
 
             {/* Field: Jenis Bahan */}
             <div className="mb-3">
-              <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+              <label className="block text-xs font-semibold text-[#5B6250] mb-1.5">
                 Jenis Bahan
               </label>
               <Select
@@ -209,7 +189,7 @@ export function ControlsSection() {
               >
                 <SelectTrigger
                   aria-label="Pilih jenis bahan"
-                  className="w-full h-10 px-4 text-xs font-medium text-gray-700 border border-[#738450] bg-[#FAFAF7] rounded-full hover:bg-white transition cursor-pointer"
+                  className="w-full h-10 px-4 text-xs font-medium text-[#3B4132] border border-[#738450] bg-[#FAFAF7] rounded-full hover:bg-white transition cursor-pointer"
                 >
                   <SelectValue>{material}</SelectValue>
                 </SelectTrigger>
@@ -217,7 +197,7 @@ export function ControlsSection() {
                   {MATERIAL_OPTIONS.map((option) => (
                     <SelectItem key={option} value={option}>
                       <span className="flex items-center justify-between w-full pr-1">
-                        <span className="font-medium text-gray-800">{option}</span>
+                        <span className="font-medium text-[#2B3024]">{option}</span>
                         <span className="text-[10px] font-semibold text-[#6E8143] bg-[#EEF1E7] px-2 py-0.5 rounded-full">
                           {MATERIAL_PROFILES[option].targetTemp}°C
                         </span>
@@ -231,10 +211,10 @@ export function ControlsSection() {
             {/* Suhu target otomatis mengikuti bahan */}
             <div className="mb-3 flex items-center justify-between rounded-2xl bg-[#F0F2EA] px-4 py-2">
               <div>
-                <span className="block text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                <span className="block text-[10px] font-semibold uppercase tracking-wide text-[#767E69]">
                   Suhu Target
                 </span>
-                <span className="text-base font-bold text-gray-800">
+                <span className="text-base font-bold text-[#2B3024]">
                   {targetTemp}{" "}
                   <span className="text-xs font-normal">°C</span>
                 </span>
@@ -246,7 +226,7 @@ export function ControlsSection() {
 
             {/* Field: Durasi */}
             <div className="mb-3">
-              <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+              <label className="block text-xs font-semibold text-[#5B6250] mb-1.5">
                 Durasi
               </label>
               <div className="flex items-center gap-2">
@@ -271,9 +251,12 @@ export function ControlsSection() {
                   }}
                   disabled={inputsLocked || isSaving}
                   aria-invalid={!durationValid}
+                  aria-describedby={
+                    showDurationError ? "duration-error" : undefined
+                  }
                   aria-label="Durasi dalam menit"
                   className={cn(
-                    "custom-pill-input h-9 min-w-0 flex-1 px-3 text-center text-xs font-semibold text-gray-700 outline-none disabled:cursor-not-allowed disabled:opacity-60",
+                    "custom-pill-input h-9 min-w-0 flex-1 px-3 text-center text-xs font-semibold text-[#3B4132] outline-none disabled:cursor-not-allowed disabled:opacity-60",
                     !durationValid && "border-[#D96B60]"
                   )}
                 />
@@ -287,189 +270,96 @@ export function ControlsSection() {
                   +
                 </button>
               </div>
+              {showDurationError && (
+                <p
+                  id="duration-error"
+                  className="mt-1.5 text-[11px] font-medium text-[#C24B3F]"
+                >
+                  Durasi harus berupa angka {DURATION_MIN}–{DURATION_MAX}{" "}
+                  menit.
+                </p>
+              )}
             </div>
 
           </div>
 
           {/* Action Buttons — satu baris di desktop agar tinggi kartu
-              tidak mendorong ruang kosong pada kartu PID dan burner. */}
-          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1.15fr]">
-            <button
-              type="button"
-              onClick={handleStartClick}
-              disabled={!canStart}
-              className={cn(
-                "font-medium text-xs py-2.5 rounded-full flex items-center justify-center gap-1.5 transition shadow-sm whitespace-nowrap",
-                canStart
-                  ? "bg-[#687A3E] hover:bg-[#586834] text-white cursor-pointer"
-                  : "bg-[#C9CEBE] text-white/80 cursor-not-allowed"
-              )}
-            >
-              <span>▶</span> Mulai
-            </button>
-            <button
-              type="button"
-              onClick={handlePauseResume}
-              disabled={!canPauseResume}
-              className={cn(
-                "font-medium text-xs py-2.5 rounded-full flex items-center justify-center gap-1.5 transition whitespace-nowrap",
-                canPauseResume
-                  ? "bg-[#E0E7CF] hover:bg-[#D4DDBE] text-[#556434] cursor-pointer"
-                  : "bg-[#EFEFEA] text-gray-400 cursor-not-allowed"
-              )}
-            >
-              {pausedSession ? (
-                <>
-                  <span>▶</span> Lanjut
-                </>
-              ) : (
-                <>
-                  <span>❚❚</span> Jeda
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={handleStop}
-              disabled={!canStop}
-              className={cn(
-                "w-full col-span-2 lg:col-span-1 font-medium text-xs py-2.5 rounded-full flex items-center justify-center gap-1.5 transition shadow-sm whitespace-nowrap",
-                canStop
-                  ? "bg-[#D96B60] hover:bg-[#C95B50] text-white cursor-pointer"
-                  : "bg-[#E6B0A8] text-white/80 cursor-not-allowed"
-              )}
-            >
-              <span className="text-[10px]">■</span> Stop / Reset
-            </button>
-          </div>
-        </div>
-
-        {/* Right Column: Status Cards */}
-        <div className="lg:col-span-4 flex flex-col gap-5 justify-between">
-          {/* Status Mesin Card */}
-          <div className="custom-card p-5 shadow-sm flex flex-col justify-center min-h-[130px]">
-            <h3 className="text-xs font-semibold text-gray-600 mb-1">
-              Status Mesin
-            </h3>
-            <p className="text-2xl lg:text-3xl font-extrabold text-[#5B6C36] tracking-tight">
-              {machineStatus}
-            </p>
-            {phase && (
-              <div className="mt-1.5 flex items-start gap-1.5">
-                <span
-                  className={cn(
-                    "mt-1 h-2 w-2 shrink-0 rounded-full",
-                    phase.key === "ignition"
-                      ? "bg-[#D99A4E]"
-                      : phase.key === "heating"
-                        ? "bg-[#6E8143]"
-                        : "bg-[#4E8B57]"
-                  )}
+              tidak mendorong ruang kosong pada kartu PID dan status alat. */}
+          <div>
+            <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1.15fr]">
+              <button
+                type="button"
+                onClick={handleStartClick}
+                disabled={!canStart}
+                className={cn(
+                  "min-h-11 lg:min-h-10 font-medium text-xs px-3 rounded-full flex items-center justify-center gap-1.5 transition shadow-sm whitespace-nowrap",
+                  canStart
+                    ? "bg-[#687A3E] hover:bg-[#586834] text-white cursor-pointer"
+                    : "bg-[#C9CEBE] text-white/80 cursor-not-allowed"
+                )}
+              >
+                <Play size={14} fill="currentColor" aria-hidden="true" />
+                Mulai
+              </button>
+              <button
+                type="button"
+                onClick={handlePauseResume}
+                disabled={!canPauseResume}
+                className={cn(
+                  "min-h-11 lg:min-h-10 font-medium text-xs px-3 rounded-full flex items-center justify-center gap-1.5 transition whitespace-nowrap",
+                  canPauseResume
+                    ? "bg-[#E0E7CF] hover:bg-[#D4DDBE] text-[#556434] cursor-pointer"
+                    : "bg-[#EFEFEA] text-[#9AA18F] cursor-not-allowed"
+                )}
+              >
+                {pausedSession ? (
+                  <>
+                    <Play size={14} fill="currentColor" aria-hidden="true" />
+                    Lanjut
+                  </>
+                ) : (
+                  <>
+                    <Pause size={14} fill="currentColor" aria-hidden="true" />
+                    Jeda
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleStop}
+                disabled={!canStop}
+                className={cn(
+                  "w-full col-span-2 lg:col-span-1 min-h-11 lg:min-h-10 font-medium text-xs px-3 rounded-full flex items-center justify-center gap-1.5 transition whitespace-nowrap",
+                  !canStop
+                    ? "bg-[#EFEFEA] text-[#9AA18F] cursor-not-allowed"
+                    : sessionActive
+                      ? "bg-[#D96B60] hover:bg-[#C95B50] text-white shadow-sm cursor-pointer"
+                      : "border border-[#D96B60]/60 text-[#C24B3F] hover:bg-[#FDF1EE] cursor-pointer"
+                )}
+              >
+                <Square size={12} fill="currentColor" aria-hidden="true" />
+                {sessionActive ? "Stop / Reset" : "Reset"}
+              </button>
+            </div>
+            {offlineNote && (
+              <p
+                role="status"
+                className="mt-3 flex items-start gap-1.5 text-[11px] font-medium leading-snug text-[#9C6A2F]"
+              >
+                <TriangleAlert
+                  size={13}
+                  className="mt-px shrink-0"
+                  aria-hidden="true"
                 />
-                <p
-                  className={cn(
-                    "text-[10px] font-semibold leading-snug sm:text-[11px]",
-                    phase.key === "ignition"
-                      ? "text-[#9C6A2F]"
-                      : "text-[#5B6C36]"
-                  )}
-                >
-                  {phase.label}
-                </p>
-              </div>
+                {offlineNote}
+              </p>
             )}
           </div>
-
-          {/* Status Burner Card */}
-          <div className="custom-card p-5 shadow-sm flex flex-col justify-between flex-1">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-bold text-gray-700">Status Burner</h3>
-              <span
-                className={cn(
-                  "text-white text-[10px] font-medium px-2 py-0.5 rounded-full",
-                  bothBurnersActive
-                    ? "bg-[#6B7D41]"
-                    : anyBurnerActive
-                      ? "bg-[#C58B3D]"
-                      : "bg-[#9DA291]"
-                )}
-              >
-                {bothBurnersActive
-                  ? "Kedua api aktif"
-                  : anyBurnerActive
-                    ? "Api tidak lengkap"
-                    : "Mati"}
-              </span>
-            </div>
-
-            {/* Burner 1 Row */}
-            <div className="pb-3 border-b border-gray-200 flex items-center justify-between">
-              <div>
-                <h4 className="text-sm font-bold text-gray-800">Burner 1</h4>
-                <p className="text-[11px] text-gray-500 font-normal">
-                  Sensor api
-                </p>
-              </div>
-              <span
-                className={cn(
-                  "text-[10px] font-semibold px-2.5 py-0.5 rounded-full",
-                  burner1Active
-                    ? "bg-[#6B7D41] text-white"
-                    : "bg-[#D9DBD0] text-gray-600"
-                )}
-              >
-                {burner1Active ? "Aktif" : "Mati"}
-              </span>
-            </div>
-
-            {/* Burner 2 Row */}
-            <div className="flex items-center justify-between pt-2">
-              <div>
-                <h4 className="text-sm font-bold text-gray-800">Burner 2</h4>
-                <p className="text-[11px] text-gray-500 font-normal">
-                  Sensor api
-                </p>
-              </div>
-              <span
-                className={cn(
-                  "text-[10px] font-semibold px-2.5 py-0.5 rounded-full",
-                  burner2Active
-                    ? "bg-[#6B7D41] text-white"
-                    : "bg-[#D9DBD0] text-gray-600"
-                )}
-              >
-                {burner2Active ? "Aktif" : "Mati"}
-              </span>
-            </div>
-          </div>
         </div>
+
+        {/* Status Alat: status mesin, burner, dan koneksi dalam satu kartu. */}
+        <DeviceStatusCard />
       </section>
-
-      {/* Alasan blokir diletakkan di luar grid kartu supaya tinggi kartu
-          PID/burner tidak ikut melar saat ada peringatan. */}
-      {!isRunning && blockers.length > 0 && (
-        <div className="rounded-2xl border border-[#E9C3BC] bg-[#FDF1EE] px-4 py-3">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-[#9C4A3F]">
-            {pausedSession ? "Belum bisa dilanjutkan" : "Belum bisa dimulai"}
-          </p>
-          <ul className="mt-1 space-y-1">
-            {blockers.map((blocker) => (
-              <li
-                key={blocker}
-                className="text-[11px] font-medium leading-snug text-[#9C4A3F]"
-              >
-                {blocker}
-              </li>
-            ))}
-          </ul>
-          {sessionActive && !isDeviceOnline && (
-            <p className="mt-1 text-[11px] font-medium leading-snug text-[#9C4A3F]">
-              ESP32 terputus — status sesi terakhir tersimpan. Stop/Reset tetap
-              dikirim dan akan dibaca alat setelah tersambung kembali.
-            </p>
-          )}
-        </div>
-      )}
 
       <StartConfirmDialog
         open={showConfirm}

@@ -22,12 +22,12 @@ export function ChartsSection() {
       {/* Temperature vs Time Chart Card */}
       <div className="custom-card lg:col-span-7 p-7 shadow-sm flex flex-col justify-between min-h-[340px]">
         <div>
-          <h2 className="text-base font-semibold text-gray-700 mb-4">Grafik suhu terhadap waktu (20 menit terakhir)</h2>
+          <h2 className="text-base font-semibold text-[#3B4132] mb-4">Grafik suhu terhadap waktu (20 menit terakhir)</h2>
           {/* Timeseries Chart */}
           <TemperatureChart data={historyPoints} />
         </div>
         {/* Legend Items */}
-        <div className="flex items-center gap-6 mt-4 text-xs font-semibold text-gray-600">
+        <div className="flex items-center gap-6 mt-4 text-xs font-semibold text-[#5B6250]">
           <div className="flex items-center gap-2">
             <div className="w-3 h-0.5 bg-[#65763D]"></div>
             <span>Suhu Aktual</span>
@@ -45,7 +45,7 @@ export function ChartsSection() {
 
       {/* Process Progress Radial Gauge */}
       <div className="custom-card lg:col-span-5 p-7 shadow-sm flex flex-col justify-between min-h-[340px]">
-        <h2 className="text-base font-semibold text-gray-700">Keseluruhan Proses</h2>
+        <h2 className="text-base font-semibold text-[#3B4132]">Keseluruhan Proses</h2>
         <div className="relative flex flex-col items-center justify-center my-auto pt-6">
           {/* Semi Circle Svg Chart */}
           <svg className="w-72 h-38 overflow-visible" viewBox="0 0 200 110">

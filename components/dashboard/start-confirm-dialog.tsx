@@ -87,13 +87,13 @@ export function StartConfirmDialog({
           </p>
           <h2
             id="start-confirm-title"
-            className="mt-1 text-lg font-bold text-gray-800"
+            className="mt-1 text-lg font-bold text-[#2B3024]"
           >
             Mulai Pengukusan
           </h2>
           <p
             id="start-confirm-description"
-            className="mt-1 text-xs text-gray-500"
+            className="mt-1 text-xs text-[#767E69]"
           >
             Periksa parameter sebelum mengirim perintah ke ESP32.
           </p>
@@ -101,19 +101,19 @@ export function StartConfirmDialog({
 
         <dl className="space-y-2.5 rounded-2xl bg-[#F0F2EA] p-4 text-xs">
           <div className="flex items-center justify-between gap-4">
-            <dt className="text-gray-500">Bahan</dt>
-            <dd className="font-semibold text-gray-800">{material}</dd>
+            <dt className="text-[#767E69]">Bahan</dt>
+            <dd className="font-semibold text-[#2B3024]">{material}</dd>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <dt className="text-gray-500">Target Suhu</dt>
-            <dd className="font-semibold text-gray-800">{targetTemp}°C</dd>
+            <dt className="text-[#767E69]">Target Suhu</dt>
+            <dd className="font-semibold text-[#2B3024]">{targetTemp}°C</dd>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <dt className="text-gray-500">Durasi</dt>
+            <dt className="text-[#767E69]">Durasi</dt>
             <dd
               className={cn(
                 "font-semibold",
-                durationValid ? "text-gray-800" : "text-[#D96B60]"
+                durationValid ? "text-[#2B3024]" : "text-[#D96B60]"
               )}
             >
               {durationValid ? `${duration} menit` : "Belum valid"}
@@ -135,7 +135,7 @@ export function StartConfirmDialog({
               if (!isSaving) onClose();
             }}
             disabled={isSaving}
-            className="rounded-full border border-[#D7DCCB] bg-[#FAFAF7] py-2.5 text-xs font-semibold text-gray-600 transition hover:bg-[#F0F2EA] disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-full border border-[#D7DCCB] bg-[#FAFAF7] py-2.5 text-xs font-semibold text-[#5B6250] transition hover:bg-[#F0F2EA] disabled:cursor-not-allowed disabled:opacity-60"
           >
             Batal
           </button>

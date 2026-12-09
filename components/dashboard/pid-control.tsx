@@ -15,7 +15,7 @@ type PidRow = { kp: number; ki: number; kd: number };
 function PidParamRow({ label, values }: { label: string; values: PidRow }) {
   return (
     <div className="mb-3">
-      <p className="text-[11px] font-semibold text-gray-500 mb-1">{label}</p>
+      <p className="text-[11px] font-semibold text-[#767E69] mb-1">{label}</p>
       <div className="grid grid-cols-3 gap-2 text-center">
         {[
           { k: "Kp", v: values.kp },
@@ -23,7 +23,7 @@ function PidParamRow({ label, values }: { label: string; values: PidRow }) {
           { k: "Kd", v: values.kd },
         ].map(({ k, v }) => (
           <div key={k} className="bg-[#F0F2EA] rounded-xl py-1.5">
-            <p className="text-[10px] text-gray-500 font-medium">{k}</p>
+            <p className="text-[10px] text-[#767E69] font-medium">{k}</p>
             <p className="text-sm font-bold text-[#4E5E30]">{v}</p>
           </div>
         ))}
@@ -43,15 +43,15 @@ function CompareRow({
 }) {
   return (
     <div className="mb-3">
-      <p className="text-[11px] font-semibold text-gray-500 mb-1">{label}</p>
+      <p className="text-[11px] font-semibold text-[#767E69] mb-1">{label}</p>
       <div className="grid grid-cols-3 gap-2 text-center">
         {(["kp", "ki", "kd"] as const).map((key) => {
           const changed = oldVal[key] !== newVal[key];
           return (
             <div key={key} className={`rounded-xl py-1.5 ${changed ? "bg-[#E8F0D8] ring-1 ring-[#6E8143]/30" : "bg-[#F0F2EA]"}`}>
-              <p className="text-[10px] text-gray-500 font-medium uppercase">{key}</p>
-              <p className="text-[10px] text-gray-400 line-through leading-none">{oldVal[key]}</p>
-              <p className={`text-sm font-bold leading-tight ${changed ? "text-[#4E5E30]" : "text-gray-500"}`}>
+              <p className="text-[10px] text-[#767E69] font-medium uppercase">{key}</p>
+              <p className="text-[10px] text-[#9AA18F] line-through leading-none">{oldVal[key]}</p>
+              <p className={`text-sm font-bold leading-tight ${changed ? "text-[#4E5E30]" : "text-[#767E69]"}`}>
                 {newVal[key]}
               </p>
             </div>
@@ -134,7 +134,7 @@ export function PidControl() {
     <div className="custom-card lg:col-span-4 p-5 shadow-sm flex flex-col justify-between min-h-[330px]">
       {/* Header */}
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-base font-semibold text-gray-800">Kontrol PID</h2>
+        <h2 className="text-base font-semibold text-[#2B3024]">Kontrol PID</h2>
         <span
           title="Bukaan katup gas proporsional yang diperintahkan PID. 0% = tertutup rapat, 100% = terbuka penuh."
           aria-label={`Bukaan gas ${Math.round(pidOutput)} persen. 0 persen berarti katup tertutup rapat, 100 persen berarti terbuka penuh.`}
@@ -166,7 +166,7 @@ export function PidControl() {
             </p>
             {pendingParams.kain && <CompareRow label="Kain" oldVal={activeParams.kain} newVal={pendingParams.kain} />}
             {pendingParams.kulit && <CompareRow label="Kulit" oldVal={activeParams.kulit} newVal={pendingParams.kulit} />}
-            <p className="text-[10px] text-gray-400 mt-1">
+            <p className="text-[10px] text-[#9AA18F] mt-1">
               Dicoret = nilai lama · Tebal = nilai baru · Hijau = berubah
             </p>
           </>

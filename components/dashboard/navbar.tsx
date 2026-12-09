@@ -144,7 +144,7 @@ export function Navbar({ className }: NavbarProps) {
   return (
     <header className={cn("w-full min-h-12 min-w-0 max-w-full flex items-center justify-between gap-2 sm:gap-3 relative", className)}>
       <div className="hidden sm:block sm:flex-1" />
-      <nav className="bg-[#FAFAF7] rounded-full p-1 sm:p-1.5 min-w-0 shrink flex items-center shadow-sm border border-gray-100">
+      <nav className="bg-[#FAFAF7] rounded-full p-1 sm:p-1.5 min-w-0 shrink flex items-center shadow-sm border border-[#ECEEE5]">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (
@@ -155,7 +155,7 @@ export function Navbar({ className }: NavbarProps) {
                 "font-medium px-2.5 sm:px-7 py-1.5 sm:py-2.5 rounded-full text-[11px] sm:text-sm whitespace-nowrap transition-colors",
                 isActive
                   ? "bg-[#6E8143] text-white shadow-sm"
-                  : "text-gray-600 hover:text-gray-900"
+                  : "text-[#5B6250] hover:text-[#2B3024]"
               )}
             >
               {item.label}
@@ -171,7 +171,7 @@ export function Navbar({ className }: NavbarProps) {
             ref={notifButtonRef}
             type="button"
             onClick={toggleNotifications}
-            className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#EFEFEA] border border-gray-100 shadow-sm flex items-center justify-center cursor-pointer hover:bg-[#E5E6DF] transition relative"
+            className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#EFEFEA] border border-[#ECEEE5] shadow-sm flex items-center justify-center cursor-pointer hover:bg-[#E5E6DF] transition relative"
             aria-label={
               unreadCount > 0
                 ? `Notifikasi, ${unreadCount} belum dibaca`
@@ -209,24 +209,24 @@ export function Navbar({ className }: NavbarProps) {
 
           {/* Profile Popover */}
           {showProfile && (
-            <div className="absolute right-0 top-12 sm:top-14 w-[min(16rem,calc(100vw-2rem))] bg-white rounded-2xl shadow-lg border border-gray-100 z-50 overflow-hidden">
-              <div className="px-4 py-4 border-b border-gray-100 flex items-center gap-3">
+            <div className="absolute right-0 top-12 sm:top-14 w-[min(16rem,calc(100vw-2rem))] bg-white rounded-2xl shadow-lg border border-[#ECEEE5] z-50 overflow-hidden">
+              <div className="px-4 py-4 border-b border-[#ECEEE5] flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-[#6E8143] flex items-center justify-center text-white text-xs font-bold shrink-0">
                   {initials}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-gray-800 truncate">{displayName}</p>
-                  <p className="text-[11px] text-gray-500 truncate">{displayEmail}</p>
+                  <p className="text-sm font-semibold text-[#2B3024] truncate">{displayName}</p>
+                  <p className="text-[11px] text-[#767E69] truncate">{displayEmail}</p>
                 </div>
               </div>
               <div className="px-4 py-2">
-                <p className="text-[11px] text-gray-400 font-medium">{displayRole}</p>
+                <p className="text-[11px] text-[#9AA18F] font-medium">{displayRole}</p>
               </div>
-              <div className="border-t border-gray-100">
+              <div className="border-t border-[#ECEEE5]">
                 <Link
                   href="/profile"
                   onClick={() => setShowProfile(false)}
-                  className="block px-4 py-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50 transition"
+                  className="block px-4 py-2.5 text-xs font-medium text-[#3B4132] hover:bg-[#F5F7EE] transition"
                 >
                   Pengaturan Akun
                 </Link>
@@ -255,10 +255,10 @@ export function Navbar({ className }: NavbarProps) {
           id="notification-popover"
           role="region"
           aria-label="Daftar notifikasi"
-          className="absolute right-0 top-full mt-2 z-50 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-lg"
+          className="absolute right-0 top-full mt-2 z-50 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#ECEEE5] bg-white shadow-lg"
         >
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-            <h3 className="text-sm font-semibold text-gray-800">Notifikasi</h3>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-[#ECEEE5]">
+            <h3 className="text-sm font-semibold text-[#2B3024]">Notifikasi</h3>
             {notifications.length > 0 && (
               <span className="text-[10px] font-semibold text-[#6E8143] bg-[#EEF1E7] px-2 py-0.5 rounded-full">
                 {notifications.length} aktif
@@ -273,13 +273,13 @@ export function Navbar({ className }: NavbarProps) {
           >
             {notifications.length === 0 ? (
               <div className="px-4 py-6 text-center">
-                <p className="text-xs text-gray-400">Tidak ada notifikasi aktif.</p>
+                <p className="text-xs text-[#9AA18F]">Tidak ada notifikasi aktif.</p>
               </div>
             ) : (
               notifications.map((n) => (
                 <div
                   key={n.id}
-                  className="px-4 py-3 border-b border-gray-50 last:border-0 bg-[#F5F7EE] flex items-start gap-2.5"
+                  className="px-4 py-3 border-b border-[#ECEEE5] last:border-0 bg-[#F5F7EE] flex items-start gap-2.5"
                 >
                   <span
                     className={cn(
@@ -290,10 +290,10 @@ export function Navbar({ className }: NavbarProps) {
                     )}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs text-gray-800 font-medium leading-relaxed">
+                    <p className="text-xs text-[#2B3024] font-medium leading-relaxed">
                       {n.text}
                     </p>
-                    <p className="text-[10px] text-gray-400 mt-0.5">
+                    <p className="text-[10px] text-[#9AA18F] mt-0.5">
                       {formatNotifTime(n.createdAt)}
                     </p>
                   </div>
@@ -301,7 +301,7 @@ export function Navbar({ className }: NavbarProps) {
                     type="button"
                     onClick={() => dismiss(n.id)}
                     aria-label="Hapus notifikasi"
-                    className="-mr-1.5 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base leading-none text-gray-400 transition hover:bg-[#E4E7DC] hover:text-[#556338] cursor-pointer"
+                    className="-mr-1.5 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base leading-none text-[#9AA18F] transition hover:bg-[#E4E7DC] hover:text-[#556338] cursor-pointer"
                   >
                     ×
                   </button>
