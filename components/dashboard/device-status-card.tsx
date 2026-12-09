@@ -45,44 +45,35 @@ function HeartbeatAge({
 function BurnerTile({
   label,
   active,
-  known,
+  disabled,
 }: {
   label: string;
   active: boolean;
-  known: boolean;
+  disabled: boolean;
 }) {
-  const isOn = known && active;
-
   return (
     <div
       className={cn(
         "rounded-2xl border px-3 py-2.5 transition-colors",
-        isOn
-          ? "border-[#D7DCCB] bg-[#F3F6EC]"
-          : "border-[#E3E6DA] bg-[#F7F8F3]"
+        disabled
+          ? "border-[#E3E6DA] bg-[#EFEFEA]"
+          : active
+            ? "border-[#D7DCCB] bg-[#F3F6EC]"
+            : "border-[#E3E6DA] bg-[#F7F8F3]"
       )}
     >
       <p className="text-[11px] font-semibold text-[#767E69]">{label}</p>
       <p
         className={cn(
-          "mt-1 flex items-center gap-1.5 font-bold",
-          isOn
-            ? "text-sm text-[#556434]"
-            : known
-              ? "text-sm text-[#767E69]"
-              : "text-xs text-[#767E69]"
+          "mt-1 text-sm font-bold",
+          disabled
+            ? "text-[#9AA18F]"
+            : active
+              ? "text-[#556434]"
+              : "text-[#767E69]"
         )}
       >
-        <span
-          aria-hidden="true"
-          className={cn(
-            "h-2 w-2 shrink-0 rounded-[2px] border",
-            isOn
-              ? "border-[#6E8143] bg-[#6E8143]"
-              : "border-[#C9CEBE] bg-transparent"
-          )}
-        />
-        {known ? (active ? "Aktif" : "Mati") : "Tidak ada data"}
+        {active && !disabled ? "Aktif" : "Mati"}
       </p>
     </div>
   );
@@ -130,30 +121,16 @@ export function DeviceStatusCard() {
           dot: "bg-[#9AA18F]",
         };
 
-  const title = !isDeviceOnline
-    ? hasDevicePresence
-      ? "Tidak ada sinyal"
-      : "Menunggu alat"
-    : isLockout
-      ? "LOCKOUT"
-      : displayMachineStatus;
+  const title = isLockout ? "LOCKOUT" : displayMachineStatus;
 
-  const titleColor = !isDeviceOnline
-    ? hasDevicePresence
-      ? "text-[#9C4A3F]"
-      : "text-[#5B6250]"
-    : isLockout
-      ? "text-[#C24B3F]"
-      : displayMachineStatus === "Jeda"
-        ? "text-[#9C6A2F]"
-        : "text-[#5B6C36]";
-
-  const lastStatusLabel = isLockout
-    ? "LOCKOUT"
-    : (telemetry?.machine_status ?? "—");
+  const titleColor = isLockout
+    ? "text-[#C24B3F]"
+    : displayMachineStatus === "Jeda"
+      ? "text-[#9C6A2F]"
+      : "text-[#5B6C36]";
 
   return (
-    <div className="custom-card lg:col-span-4 p-5 shadow-sm flex flex-col">
+    <div className="custom-card lg:col-span-4 p-5 shadow-sm flex flex-col lg:self-start">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-xs font-bold text-[#3B4132]">Status Alat</h3>
         <span
@@ -175,9 +152,16 @@ export function DeviceStatusCard() {
         </span>
       </div>
 
-      <p className={cn("text-2xl lg:text-3xl font-extrabold tracking-tight", titleColor)}>
-        {title}
-      </p>
+      {isDeviceOnline && (
+        <p
+          className={cn(
+            "text-2xl lg:text-3xl font-extrabold tracking-tight",
+            titleColor
+          )}
+        >
+          {title}
+        </p>
+      )}
 
       {phase ? (
         <div className="mt-1.5 flex items-start gap-1.5">
@@ -200,15 +184,9 @@ export function DeviceStatusCard() {
             {phase.label}
           </p>
         </div>
-      ) : !isDeviceOnline ? (
-        <p className="mt-1.5 text-[11px] font-medium leading-snug text-[#767E69]">
-          {hasDevicePresence
-            ? `Status terakhir: ${lastStatusLabel}`
-            : "Belum ada heartbeat sejak halaman dibuka"}
-        </p>
       ) : null}
 
-      <div className="mt-auto pt-5">
+      <div className="mt-5">
         <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#767E69]">
           Burner
         </p>
@@ -216,12 +194,12 @@ export function DeviceStatusCard() {
           <BurnerTile
             label="Burner 1"
             active={burner1Active}
-            known={isDeviceOnline}
+            disabled={!isDeviceOnline}
           />
           <BurnerTile
             label="Burner 2"
             active={burner2Active}
-            known={isDeviceOnline}
+            disabled={!isDeviceOnline}
           />
         </div>
       </div>
