@@ -4,14 +4,8 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, Flame, Thermometer } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { OriginButton } from "@/components/ui/origin-button";
 import { HeroLeaves } from "@/components/ui/hero-leaves";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 const specs = [
   {
@@ -37,9 +31,21 @@ export function CinematicHero() {
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const media = gsap.matchMedia();
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
 
-    media.add("(prefers-reduced-motion: no-preference)", () => {
+    let cancelled = false;
+    let revert: (() => void) | undefined;
+
+    // GSAP diunduh setelah hidrasi: entrance tetap, tapi parse-nya tidak
+    // menahan paint pertama ataupun task hidrasi.
+    const start = async () => {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled) return;
+      gsap.registerPlugin(ScrollTrigger);
+
       const context = gsap.context(() => {
         const detail = "[data-hero-intro='detail']";
         const copy = "[data-hero-copy]";
@@ -124,10 +130,15 @@ export function CinematicHero() {
         };
       }, sectionRef);
 
-      return () => context.revert();
-    });
+      revert = () => context.revert();
+    };
 
-    return () => media.revert();
+    void start();
+
+    return () => {
+      cancelled = true;
+      revert?.();
+    };
   }, []);
 
   return (

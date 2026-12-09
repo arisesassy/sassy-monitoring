@@ -126,20 +126,13 @@ export default function LoginPage() {
     setError("Sesi tidak berhasil dibuat. Silakan coba kembali.");
   }
 
-  if (isCheckingSession) {
-    return (
-      <main className="flex min-h-[100dvh] items-center justify-center bg-[#F6F7F2] text-[#2B3024]">
-        <div className="flex flex-col items-center gap-3">
-          <span className="h-8 w-8 rounded-full border-[3px] border-[#6E8143]/30 border-t-[#6E8143] animate-spin" />
-          <p className="text-sm font-medium text-[#5E7036]">Memeriksa sesi…</p>
-        </div>
-      </main>
-    );
-  }
-
   return (
-    <main className="min-h-[100dvh] bg-[#FAFAF7] text-[#2B3024]">
-      <div className="mx-auto grid min-h-[100dvh] max-w-[1600px] grid-cols-1 lg:grid-cols-2">
+    <main className={isCheckingSession ? "min-h-[100dvh] overflow-hidden bg-[#FAFAF7] text-[#2B3024]" : "min-h-[100dvh] bg-[#FAFAF7] text-[#2B3024]"}>
+      <div
+        className="mx-auto grid min-h-[100dvh] max-w-[1600px] grid-cols-1 lg:grid-cols-2"
+        inert={isCheckingSession || undefined}
+        aria-hidden={isCheckingSession || undefined}
+      >
         <section className="flex min-w-0 flex-col px-6 py-8 sm:px-12 lg:px-16 lg:py-10">
           <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p className="text-sm font-semibold tracking-tight">SASSY Monitoring</p>
@@ -236,7 +229,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full cursor-pointer whitespace-nowrap rounded-xl bg-[#6E8143] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#5E7036] active:bg-[#4F602D] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6E8143] disabled:cursor-wait disabled:bg-[#5E7036]"
+                className="w-full cursor-pointer whitespace-nowrap rounded-xl bg-[#5E7036] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#4F602D] active:bg-[#43522A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6E8143] disabled:cursor-wait disabled:bg-[#5E7036]"
               >
                 {isLoading ? "Memverifikasi…" : "Masuk"}
               </button>
@@ -273,6 +266,18 @@ export default function LoginPage() {
           </div>
         </aside>
       </div>
+
+      {isCheckingSession && (
+        <div
+          role="status"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#FAFAF7]"
+        >
+          <div className="flex flex-col items-center gap-3">
+            <span className="h-8 w-8 rounded-full border-[3px] border-[#6E8143]/30 border-t-[#6E8143] animate-spin" />
+            <p className="text-sm font-medium text-[#5E7036]">Memeriksa sesi…</p>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

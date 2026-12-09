@@ -6,7 +6,7 @@ import { Dialog } from "radix-ui";
 import { Download, Expand, Minus, Plus, RotateCcw, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const source = "/images/skematik-sassy.svg";
+const source = "/images/skematik-sassy.webp";
 const control =
   "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#CED5C3] px-3 text-sm hover:bg-[#E4EAD9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431] disabled:opacity-40";
 
@@ -281,7 +281,8 @@ export function DeviceSchematic() {
                   alt="Skematik rangkaian perangkat SASSY dengan 12 titik modul interaktif"
                   width={2554}
                   height={1664}
-                  unoptimized
+                  loading="lazy"
+                  sizes="(min-width: 1024px) 1520px, 180vw"
                   className="block h-full w-full select-none object-contain"
                 />
 
@@ -304,7 +305,7 @@ export function DeviceSchematic() {
                     >
                       <button
                         type="button"
-                        aria-label={`Fokus ke ${item.name}`}
+                        aria-label={`Modul ${index + 1}: ${item.name}`}
                         aria-pressed={isSelected}
                         onMouseEnter={() => setHoveredId(item.id)}
                         onMouseLeave={() => setHoveredId((cur) => (cur === item.id ? null : cur))}
@@ -377,7 +378,7 @@ export function DeviceSchematic() {
                         <button type="button" className={control} aria-label="Reset tampilan skematik" onClick={resetModal}>
                           <RotateCcw aria-hidden="true" className="size-4" />
                         </button>
-                        <a href={source} download="skematik-sassy.svg" className={control} aria-label="Unduh skematik">
+                        <a href={source} download="skematik-sassy.webp" className={control} aria-label="Unduh skematik">
                           <Download aria-hidden="true" className="size-4" />
                         </a>
                         <Dialog.Close className={control} aria-label="Tutup skematik">

@@ -8,6 +8,7 @@ import { TeamSection } from "@/components/landing/team-section";
 import { Faq } from "@/components/landing/faq";
 import { BottomCta } from "@/components/landing/bottom-cta";
 import { Footer } from "@/components/landing/footer";
+import { SmoothScrollProvider } from "@/components/providers/smooth-scroll";
 import {
   FaqStructuredData,
   SiteStructuredData,
@@ -45,17 +46,19 @@ export default function Home() {
     <>
       <SiteStructuredData />
       <FaqStructuredData />
-      <main className="min-h-[100dvh] overflow-x-clip bg-[#F8F9F5] text-[#2B3024]">
-        <CinematicHero />
-        <AboutSassy />
-        <DeviceModel />
-        <ElectronicsFlow />
-        <KeyComponents />
-        <TeamSection />
-        <Faq />
-        <BottomCta />
-      </main>
-      <Footer />
+      <SmoothScrollProvider>
+        <main className="min-h-[100dvh] overflow-x-clip bg-[#F8F9F5] text-[#2B3024]">
+          <CinematicHero />
+          <AboutSassy />
+          <DeviceModel />
+          <ElectronicsFlow />
+          <KeyComponents />
+          <TeamSection />
+          <Faq />
+          <BottomCta />
+        </main>
+        <Footer />
+      </SmoothScrollProvider>
     </>
   );
 }

@@ -111,7 +111,7 @@ export function ElectronicsFlow() {
               </svg>
               {blocks.map((block, index) => <Popover.Root key={block.name} open={active === index} onOpenChange={(open) => setActive((current) => open ? index : current === index ? null : current)} modal={false}>
                 <Popover.Trigger asChild>
-                  <button ref={(node) => { nodes.current[index] = node; }} type="button" aria-label={`Keterangan ${block.name}`} className={`relative z-20 flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-xl border px-3 py-5 text-center transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#536431]  cursor-pointer ${active === index ? "border-[#536431] bg-[#536431] text-[#F8F9F5]" : "border-[#CED5C3] bg-[#F8F9F5] text-[#283222] hover:border-[#6E8143] hover:bg-[#E4EAD9]"}`}>
+                  <button ref={(node) => { nodes.current[index] = node; }} type="button" className={`relative z-20 flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-xl border px-3 py-5 text-center transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#536431]  cursor-pointer ${active === index ? "border-[#536431] bg-[#536431] text-[#F8F9F5]" : "border-[#CED5C3] bg-[#F8F9F5] text-[#283222] hover:border-[#6E8143] hover:bg-[#E4EAD9]"}`}>
                     <block.icon aria-hidden="true" className="size-7" strokeWidth={1.5} />
                     <span className="text-sm font-semibold sm:text-base">{block.name}</span>
                     <span className="text-xs opacity-80">{block.caption}</span>

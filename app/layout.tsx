@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import { SmoothScrollProvider } from "@/components/providers/smooth-scroll";
 import { AuthSessionSync } from "@/components/providers/auth-session-sync";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { IdleMonitor } from "@/components/providers/idle-monitor";
@@ -36,6 +35,9 @@ export const metadata: Metadata = {
   formatDetection: {
     telephone: false,
   },
+  verification: {
+    google: "6aDAUh0nHz31wv6n7naD5y_BixR5bYOMIZHUs4yoUl4",
+  },
   openGraph: {
     type: "website",
     locale: "id_ID",
@@ -67,7 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ScrollProgress />
         <AuthSessionSync>
           <IdleMonitor />
-          <SmoothScrollProvider>{children}</SmoothScrollProvider>
+          {children}
         </AuthSessionSync>
       </body>
     </html>
