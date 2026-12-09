@@ -1,10 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { Session } from "@supabase/supabase-js";
+
+function getSafeRedirectTarget() {
+  if (typeof window === "undefined") return "/dashboard";
+
+  const redirectTo = new URLSearchParams(window.location.search).get(
+    "redirectTo"
+  );
+  return redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")
+    ? redirectTo
+    : "/dashboard";
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,6 +25,73 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Selama pemeriksaan sesi, form tidak ditampilkan supaya pengguna yang
+  // sudah login tidak melihat (dan mengisi) form lagi.
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
+
+  // Pengguna yang sesinya masih berlaku diteruskan ke dashboard, bukan
+  // diminta login ulang. Sesi dianggap berlaku sampai idle timer
+  // (30 menit) memanggil signOut — bukan sampai access token habis,
+  // karena refresh token memperbaruinya.
+  useEffect(() => {
+    let active = true;
+
+    async function checkExistingSession() {
+      try {
+        const { supabase } = await import("@/lib/supabase");
+
+        const {
+          data: { session: storedSession },
+        } = await supabase.auth.getSession();
+
+        if (!active || !storedSession) {
+          if (active) setIsCheckingSession(false);
+          return;
+        }
+
+        let session: Session | null = storedSession;
+        const { data: userData, error: userError } =
+          await supabase.auth.getUser();
+
+        if (!active) return;
+
+        if (userError || !userData.user) {
+          // Access token kedaluwarsa di storage: coba perbarui dari
+          // refresh token sebelum menyimpulkan sesi sudah mati.
+          const { data: refreshed } = await supabase.auth.refreshSession();
+          session = refreshed.session;
+
+          if (!active) return;
+
+          if (!session || !refreshed.user) {
+            setIsCheckingSession(false);
+            return;
+          }
+        }
+
+        if (!session) {
+          setIsCheckingSession(false);
+          return;
+        }
+
+        // Samakan cookie dengan sesi terbaru supaya proxy menerima
+        // navigasi ke /dashboard tanpa memantul kembali ke /login.
+        const secure = location.protocol === "https:" ? "; Secure" : "";
+        document.cookie = `sb-access-token=${session.access_token}; path=/; max-age=${session.expires_in}; SameSite=Lax${secure}`;
+
+        router.replace(getSafeRedirectTarget());
+        router.refresh();
+      } catch {
+        if (active) setIsCheckingSession(false);
+      }
+    }
+
+    checkExistingSession();
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,21 +117,24 @@ export default function LoginPage() {
     if (data.session) {
       document.cookie = `sb-access-token=${data.session.access_token}; path=/; max-age=${data.session.expires_in}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
 
-      const redirectTo = new URLSearchParams(window.location.search).get(
-        "redirectTo"
-      );
-      const safeTarget =
-        redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")
-          ? redirectTo
-          : "/dashboard";
-
-      router.replace(safeTarget);
+      router.replace(getSafeRedirectTarget());
       router.refresh();
       return;
     }
 
     setIsLoading(false);
     setError("Sesi tidak berhasil dibuat. Silakan coba kembali.");
+  }
+
+  if (isCheckingSession) {
+    return (
+      <main className="flex min-h-[100dvh] items-center justify-center bg-[#F6F7F2] text-[#2B3024]">
+        <div className="flex flex-col items-center gap-3">
+          <span className="h-8 w-8 rounded-full border-[3px] border-[#6E8143]/30 border-t-[#6E8143] animate-spin" />
+          <p className="text-sm font-medium text-[#5E7036]">Memeriksa sesi…</p>
+        </div>
+      </main>
+    );
   }
 
   return (
