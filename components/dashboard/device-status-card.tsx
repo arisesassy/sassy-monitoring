@@ -54,7 +54,7 @@ function BurnerTile({
   return (
     <div
       className={cn(
-        "rounded-2xl border px-3 py-2.5 transition-colors",
+        "rounded-2xl border px-3.5 py-3.5 transition-colors",
         disabled
           ? "border-[#E3E6DA] bg-[#EFEFEA]"
           : active
@@ -204,7 +204,7 @@ export function DeviceStatusCard() {
         <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#767E69]">
           Burner
         </p>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 gap-2.5">
           <BurnerTile
             label="Burner 1"
             active={burner1Active}
