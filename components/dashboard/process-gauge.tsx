@@ -67,7 +67,7 @@ export function ProcessGauge({ progress }: ProcessGaugeProps) {
 
       {/* Tipografi sama dengan kartu metrik (Suhu Aktual/Target). */}
       <p className="mt-1 flex items-baseline text-[#536331]">
-        <span className="text-5xl font-bold tracking-tight tabular-nums">
+        <span className="text-5xl font-bold tracking-tight">
           {Math.round(value)}
         </span>
         <span className="ml-1 text-2xl font-light text-[#767E69]">%</span>
