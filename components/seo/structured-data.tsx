@@ -1,5 +1,5 @@
 import { faqItems } from "@/components/landing/faq-data";
-import { ogImage, siteDescription, siteName, siteUrl } from "@/lib/site-config";
+import { ogImage, siteDescription, siteLogo, siteName, siteUrl } from "@/lib/site-config";
 
 function JsonLd({
   id,
@@ -37,6 +37,12 @@ export function SiteStructuredData() {
             url: siteUrl,
             description: siteDescription,
             image: `${siteUrl}${ogImage.url}`,
+            logo: {
+              "@type": "ImageObject",
+              url: `${siteUrl}${siteLogo.url}`,
+              width: siteLogo.width,
+              height: siteLogo.height,
+            },
           },
           {
             "@type": "WebSite",
