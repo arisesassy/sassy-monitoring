@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -7,47 +7,56 @@ import { AuthSessionSync } from "@/components/providers/auth-session-sync";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { IdleMonitor } from "@/components/providers/idle-monitor";
 import { Toaster } from "@/components/ui/toaster";
+import {
+  ogImage,
+  siteDescription,
+  siteKeywords,
+  siteName,
+  siteUrl,
+} from "@/lib/site-config";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sassy.biz.id";
-const siteTitle = "SASSY Monitoring";
-const siteDescription =
-  "IoT Monitoring Dashboard untuk Sistem Pengukusan SASSY";
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: siteTitle,
-    template: `%s · ${siteTitle}`,
+    default: siteName,
+    template: `%s · ${siteName}`,
   },
   description: siteDescription,
-  alternates: {
-    canonical: "/",
+  applicationName: siteName,
+  keywords: siteKeywords,
+  authors: [{ name: "Tim SASSY" }],
+  creator: "Tim SASSY",
+  publisher: siteName,
+  category: "technology",
+  formatDetection: {
+    telephone: false,
   },
   openGraph: {
     type: "website",
     locale: "id_ID",
-    url: "/",
-    siteName: siteTitle,
-    title: siteTitle,
+    siteName,
+    title: siteName,
     description: siteDescription,
-    images: [
-      {
-        url: "/images/home-hero-device.webp",
-        alt: "Perangkat SASSY",
-      },
-    ],
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: siteTitle,
+    title: siteName,
     description: siteDescription,
-    images: ["/images/home-hero-device.webp"],
+    images: [ogImage.url],
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#536431",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

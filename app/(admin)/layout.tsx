@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Navbar } from "@/components/dashboard/navbar";
 import { AuthGuard } from "@/components/providers/auth-guard";
 import { SessionControlProvider } from "@/lib/hooks/use-session-control";
 import { TelemetryProvider } from "@/lib/hooks/use-telemetry";
 import { NotificationsProvider } from "@/lib/hooks/use-notifications";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (

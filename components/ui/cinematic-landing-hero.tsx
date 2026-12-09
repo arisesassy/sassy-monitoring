@@ -163,7 +163,7 @@ export function CinematicHero() {
       <div data-hero-copy className="relative z-10 mx-auto flex w-full max-w-[1304px] flex-1 flex-col justify-center py-10 md:pb-20">
         <div className="max-w-[1200px]">
           <h1 data-hero-intro="title" className="text-[clamp(3.2rem,8.5vw,8rem)] font-semibold leading-[1.02] tracking-[-0.06em]">
-            Pengukusan lebih{" "}
+            Pengukusan kain dan kulit, lebih{" "}
             <span
               data-hero-accent
               className="relative inline-block text-[#6E8143] after:absolute after:inset-x-0 after:-bottom-1 after:h-[2px] after:origin-left after:scale-x-0 after:bg-[#6E8143]/50 after:transition-transform after:duration-500 hover:after:scale-x-100"

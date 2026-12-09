@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 
 export async function proxy(request: NextRequest) {
   const res = NextResponse.next();
+  res.headers.set("X-Robots-Tag", "noindex, nofollow");
   
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -29,7 +30,9 @@ export async function proxy(request: NextRequest) {
   // No valid session, redirect to login
   const loginUrl = new URL("/login", request.url);
   loginUrl.searchParams.set("redirectTo", request.nextUrl.pathname);
-  return NextResponse.redirect(loginUrl);
+  const redirect = NextResponse.redirect(loginUrl);
+  redirect.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return redirect;
 }
 
 export const config = {

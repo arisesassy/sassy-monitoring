@@ -5,7 +5,8 @@ import { DeviceAlertBanner } from "@/components/dashboard/device-alert-banner";
 import { PidParametersProvider } from "@/lib/hooks/use-pid-parameters";
 
 export const metadata = {
-  title: "Dashboard — SASSY Monitoring",
+  title: "Dashboard",
+  description: "Pantau suhu, pembakaran, dan sisa waktu proses pengukusan.",
 };
 
 export default function DashboardPage() {
