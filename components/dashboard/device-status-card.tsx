@@ -121,38 +121,52 @@ export function DeviceStatusCard() {
           dot: "bg-[#9AA18F]",
         };
 
-  const title = isLockout ? "LOCKOUT" : displayMachineStatus;
+  // Judul satu kata: keadaan alat. Keadaan link tetap di badge,
+  // jadi "Nonaktif" + badge "Terputus" bukan kalimat yang sama dua kali.
+  const title = !isDeviceOnline
+    ? "Nonaktif"
+    : isLockout
+      ? "LOCKOUT"
+      : displayMachineStatus === "Mesin Siap"
+        ? "Siap"
+        : displayMachineStatus === "Sedang Proses"
+          ? "Proses"
+          : displayMachineStatus;
 
-  const titleColor = isLockout
-    ? "text-[#C24B3F]"
-    : displayMachineStatus === "Jeda"
-      ? "text-[#9C6A2F]"
-      : "text-[#5B6C36]";
+  const titleColor = !isDeviceOnline
+    ? "text-[#9AA18F]"
+    : isLockout
+      ? "text-[#C24B3F]"
+      : displayMachineStatus === "Jeda"
+        ? "text-[#9C6A2F]"
+        : "text-[#5B6C36]";
 
   return (
-    <div className="custom-card lg:col-span-4 p-5 shadow-sm flex flex-col lg:self-start">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-xs font-bold text-[#3B4132]">Status Alat</h3>
-        <span
-          role="status"
-          className={cn(
-            "inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-1 rounded-full",
-            chip.classes
-          )}
-        >
-          {isDeviceOnline ? (
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6E8143] opacity-50 motion-reduce:animate-none" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#6E8143]" />
-            </span>
-          ) : (
-            <span className={cn("h-2 w-2 shrink-0 rounded-full", chip.dot)} />
-          )}
-          {chip.label}
-        </span>
-      </div>
+    <div className="custom-card lg:col-span-4 p-5 shadow-sm flex flex-col justify-between gap-5">
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-xs font-bold text-[#3B4132]">Status Alat</h3>
+          <span
+            role="status"
+            className={cn(
+              "inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-1 rounded-full",
+              chip.classes
+            )}
+          >
+            {isDeviceOnline ? (
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6E8143] opacity-50 motion-reduce:animate-none" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#6E8143]" />
+              </span>
+            ) : (
+              <span
+                className={cn("h-2 w-2 shrink-0 rounded-full", chip.dot)}
+              />
+            )}
+            {chip.label}
+          </span>
+        </div>
 
-      {isDeviceOnline && (
         <p
           className={cn(
             "text-2xl lg:text-3xl font-extrabold tracking-tight",
@@ -161,7 +175,6 @@ export function DeviceStatusCard() {
         >
           {title}
         </p>
-      )}
 
       {phase ? (
         <div className="mt-1.5 flex items-start gap-1.5">
@@ -184,9 +197,10 @@ export function DeviceStatusCard() {
             {phase.label}
           </p>
         </div>
-      ) : null}
+        ) : null}
+      </div>
 
-      <div className="mt-5">
+      <div>
         <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#767E69]">
           Burner
         </p>
@@ -204,7 +218,7 @@ export function DeviceStatusCard() {
         </div>
       </div>
 
-      <div className="mt-4 border-t border-[#E3E6DA] pt-3 flex items-center justify-between">
+      <div className="border-t border-[#E3E6DA] pt-3 flex items-center justify-between">
         <span className="text-[10px] font-semibold uppercase tracking-wide text-[#767E69]">
           Heartbeat
         </span>
