@@ -106,13 +106,13 @@ export function StartConfirmDialog({
           </div>
           <div className="flex items-center justify-between gap-4">
             <dt className="text-[#767E69]">Target Suhu</dt>
-            <dd className="font-semibold text-[#2B3024]">{targetTemp}°C</dd>
+            <dd className="font-semibold text-[#2B3024] tabular-nums">{targetTemp}°C</dd>
           </div>
           <div className="flex items-center justify-between gap-4">
             <dt className="text-[#767E69]">Durasi</dt>
             <dd
               className={cn(
-                "font-semibold",
+                "font-semibold tabular-nums",
                 durationValid ? "text-[#2B3024]" : "text-[#D96B60]"
               )}
             >

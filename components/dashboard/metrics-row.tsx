@@ -130,7 +130,9 @@ export function MetricsRow() {
             isMuted ? "text-[#9AA18F]" : "text-[#546430]"
           )}
         >
-          <span className="text-4xl lg:text-[2.6rem] font-bold tracking-tight font-mono">
+          {/* Timer: tabular-nums menjaga lebar digit tetap saat detik berubah.
+              Family tetap Plus Jakarta Sans, sama dengan angka lain. */}
+          <span className="text-4xl lg:text-[2.6rem] font-bold tracking-tight tabular-nums">
             {formatTime(shownRemainingSeconds)}
           </span>
         </div>

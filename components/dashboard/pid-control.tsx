@@ -24,7 +24,7 @@ function PidParamRow({ label, values }: { label: string; values: PidRow }) {
         ].map(({ k, v }) => (
           <div key={k} className="bg-[#F0F2EA] rounded-xl py-1.5">
             <p className="text-[10px] text-[#767E69] font-medium">{k}</p>
-            <p className="text-sm font-bold text-[#4E5E30]">{v}</p>
+            <p className="text-sm font-bold text-[#4E5E30] tabular-nums">{v}</p>
           </div>
         ))}
       </div>
@@ -50,8 +50,8 @@ function CompareRow({
           return (
             <div key={key} className={`rounded-xl py-1.5 ${changed ? "bg-[#E8F0D8] ring-1 ring-[#6E8143]/30" : "bg-[#F0F2EA]"}`}>
               <p className="text-[10px] text-[#767E69] font-medium uppercase">{key}</p>
-              <p className="text-[10px] text-[#9AA18F] line-through leading-none">{oldVal[key]}</p>
-              <p className={`text-sm font-bold leading-tight ${changed ? "text-[#4E5E30]" : "text-[#767E69]"}`}>
+              <p className="text-[10px] text-[#9AA18F] line-through leading-none tabular-nums">{oldVal[key]}</p>
+              <p className={`text-sm font-bold leading-tight tabular-nums ${changed ? "text-[#4E5E30]" : "text-[#767E69]"}`}>
                 {newVal[key]}
               </p>
             </div>
@@ -138,7 +138,7 @@ export function PidControl() {
         <span
           title="Bukaan katup gas proporsional yang diperintahkan PID. 0% = tertutup rapat, 100% = terbuka penuh."
           aria-label={`Bukaan gas ${Math.round(pidOutput)} persen. 0 persen berarti katup tertutup rapat, 100 persen berarti terbuka penuh.`}
-          className="bg-[#61713B] text-white text-[10px] font-medium px-2.5 py-0.5 rounded-full cursor-help inline-flex items-center gap-1"
+          className="bg-[#61713B] text-white text-[10px] font-medium px-2.5 py-0.5 rounded-full cursor-help inline-flex items-center gap-1 tabular-nums"
         >
           Bukaan Gas {Math.round(pidOutput)}%
           <span aria-hidden="true" className="text-[9px] opacity-80">

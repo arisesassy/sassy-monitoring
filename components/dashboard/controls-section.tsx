@@ -256,7 +256,7 @@ export function ControlsSection() {
                   }
                   aria-label="Durasi dalam menit"
                   className={cn(
-                    "custom-pill-input h-9 min-w-0 flex-1 px-3 text-center text-xs font-semibold text-[#3B4132] outline-none disabled:cursor-not-allowed disabled:opacity-60",
+                    "custom-pill-input h-9 min-w-0 flex-1 px-3 text-center text-xs font-semibold text-[#3B4132] tabular-nums outline-none disabled:cursor-not-allowed disabled:opacity-60",
                     !durationValid && "border-[#D96B60]"
                   )}
                 />
