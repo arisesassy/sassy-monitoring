@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Flame } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTelemetry } from "@/lib/hooks/use-telemetry";
 import { getProcessPhase } from "@/lib/process-config";
@@ -43,7 +42,7 @@ function HeartbeatAge({
   return <>{seconds} dtk lalu</>;
 }
 
-function BurnerRow({
+function BurnerTile({
   label,
   active,
   known,
@@ -52,34 +51,39 @@ function BurnerRow({
   active: boolean;
   known: boolean;
 }) {
+  const isOn = known && active;
+
   return (
-    <div className="flex items-center justify-between py-2">
-      <div className="flex items-center gap-2">
-        <Flame
-          size={15}
-          aria-hidden="true"
-          className={known && active ? "text-[#C58B3D]" : "text-[#9AA18F]"}
-          fill={known && active ? "currentColor" : "none"}
-        />
-        <span className="text-sm font-bold text-[#2B3024]">{label}</span>
-        <span className="text-[11px] text-[#767E69]">Sensor api</span>
-      </div>
-      {known ? (
-        <span
-          className={cn(
-            "text-[10px] font-semibold px-2.5 py-0.5 rounded-full",
-            active
-              ? "bg-[#6B7D41] text-white"
-              : "bg-[#D9DBD0] text-[#5B6250]"
-          )}
-        >
-          {active ? "Aktif" : "Mati"}
-        </span>
-      ) : (
-        <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EFEFEA] text-[#767E69]">
-          Tidak diketahui
-        </span>
+    <div
+      className={cn(
+        "rounded-2xl border px-3 py-2.5 transition-colors",
+        isOn
+          ? "border-[#D7DCCB] bg-[#F3F6EC]"
+          : "border-[#E3E6DA] bg-[#F7F8F3]"
       )}
+    >
+      <p className="text-[11px] font-semibold text-[#767E69]">{label}</p>
+      <p
+        className={cn(
+          "mt-1 flex items-center gap-1.5 font-bold",
+          isOn
+            ? "text-sm text-[#556434]"
+            : known
+              ? "text-sm text-[#767E69]"
+              : "text-xs text-[#767E69]"
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "h-2 w-2 shrink-0 rounded-[2px] border",
+            isOn
+              ? "border-[#6E8143] bg-[#6E8143]"
+              : "border-[#C9CEBE] bg-transparent"
+          )}
+        />
+        {known ? (active ? "Aktif" : "Mati") : "Tidak ada data"}
+      </p>
     </div>
   );
 }
@@ -101,34 +105,6 @@ export function DeviceStatusCard() {
   const burnersTrusted = isDeviceOnline && !isStandby && !isPaused;
   const burner1Active = burnersTrusted && Boolean(telemetry?.burner1_active);
   const burner2Active = burnersTrusted && Boolean(telemetry?.burner2_active);
-
-  const burnerSummary = !isDeviceOnline
-    ? {
-        text: "Status api tidak diketahui",
-        classes: "text-[#767E69]",
-        flame: "text-[#9AA18F]",
-        filled: false,
-      }
-    : burner1Active && burner2Active
-      ? {
-          text: "Kedua api aktif",
-          classes: "text-[#556434]",
-          flame: "text-[#C58B3D]",
-          filled: true,
-        }
-      : burner1Active || burner2Active
-        ? {
-            text: "Api tidak lengkap",
-            classes: "text-[#9C6A2F]",
-            flame: "text-[#C58B3D]",
-            filled: true,
-          }
-        : {
-            text: "Api mati",
-            classes: "text-[#767E69]",
-            flame: "text-[#9AA18F]",
-            filled: false,
-          };
 
   const isLockout = telemetry?.machine_status === "LOCKOUT";
   const phase =
@@ -177,7 +153,7 @@ export function DeviceStatusCard() {
     : (telemetry?.machine_status ?? "—");
 
   return (
-    <div className="custom-card lg:col-span-4 p-5 shadow-sm flex flex-col min-h-[330px]">
+    <div className="custom-card lg:col-span-4 p-5 shadow-sm flex flex-col">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-xs font-bold text-[#3B4132]">Status Alat</h3>
         <span
@@ -232,35 +208,25 @@ export function DeviceStatusCard() {
         </p>
       ) : null}
 
-      <div className="border-t border-[#E3E6DA] mt-4 pt-1 mb-4">
-        <div className="flex items-center gap-2 py-2">
-          <Flame
-            size={15}
-            aria-hidden="true"
-            className={burnerSummary.flame}
-            fill={burnerSummary.filled ? "currentColor" : "none"}
-          />
-          <span
-            className={cn("text-xs font-semibold", burnerSummary.classes)}
-          >
-            {burnerSummary.text}
-          </span>
-        </div>
-        <div className="border-b border-[#E3E6DA]">
-          <BurnerRow
+      <div className="mt-auto pt-5">
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#767E69]">
+          Burner
+        </p>
+        <div className="grid grid-cols-2 gap-2.5">
+          <BurnerTile
             label="Burner 1"
             active={burner1Active}
             known={isDeviceOnline}
           />
+          <BurnerTile
+            label="Burner 2"
+            active={burner2Active}
+            known={isDeviceOnline}
+          />
         </div>
-        <BurnerRow
-          label="Burner 2"
-          active={burner2Active}
-          known={isDeviceOnline}
-        />
       </div>
 
-      <div className="mt-auto border-t border-[#E3E6DA] pt-3 flex items-center justify-between">
+      <div className="mt-4 border-t border-[#E3E6DA] pt-3 flex items-center justify-between">
         <span className="text-[10px] font-semibold uppercase tracking-wide text-[#767E69]">
           Heartbeat
         </span>
