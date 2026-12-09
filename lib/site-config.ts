@@ -24,9 +24,3 @@ export const ogImage = {
   height: 630,
   alt: "Perangkat pengukusan SASSY dengan gambaran pemantauan suhu dan pembakaran.",
 };
-
-export const siteLogo = {
-  url: "/images/sassy-logo.png",
-  width: 512,
-  height: 512,
-};
