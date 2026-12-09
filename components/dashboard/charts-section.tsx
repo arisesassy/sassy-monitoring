@@ -1,7 +1,6 @@
 "use client";
 
 import { useTelemetry } from "@/lib/hooks/use-telemetry";
-import { getProcessPhase } from "@/lib/process-config";
 import { TemperatureChart } from "./temperature-chart";
 import { ProcessGauge } from "./process-gauge";
 
@@ -35,29 +34,8 @@ export function ChartsSection() {
   // Saat standby (Siap/idle) chart cukup menampilkan suhu aktual.
   const showTarget = hasReceivedData && !isStandby;
 
-  const phase =
-    displayMachineStatus === "Sedang Proses"
-      ? getProcessPhase(telemetry)
-      : null;
-
   const standbyCaption =
     displayMachineStatus === "Selesai" ? "Sesi selesai" : "Menunggu sesi dimulai";
-
-  const gaugeCaption = !hasReceivedData
-    ? "Menunggu data telemetri"
-    : isStandby
-      ? standbyCaption
-      : !isDeviceOnline
-        ? "Data terakhir"
-        : phase
-          ? phase.label
-          : displayMachineStatus;
-
-  const gaugeMeta = hasReceivedData
-    ? `${String(telemetry.material_type ?? "—").toUpperCase()} · ${Math.round(
-        safeNum(telemetry.duration_minutes, 0)
-      )} menit`
-    : undefined;
 
   const chartSubtitle = !hasReceivedData
     ? "Menunggu data telemetri pertama."
@@ -118,11 +96,7 @@ export function ChartsSection() {
       <div className="custom-card lg:col-span-5 p-7 shadow-sm flex flex-col justify-between min-h-[340px]">
         <h2 className="text-base font-semibold text-[#3B4132]">Keseluruhan Proses</h2>
         <div className="my-auto pt-2">
-          <ProcessGauge
-            progress={progress}
-            caption={gaugeCaption}
-            meta={gaugeMeta}
-          />
+          <ProcessGauge progress={progress} />
         </div>
         <div className="h-4"></div>
       </div>
