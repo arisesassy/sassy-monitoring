@@ -13,9 +13,47 @@ function getSafeRedirectTarget() {
   const redirectTo = new URLSearchParams(window.location.search).get(
     "redirectTo"
   );
-  return redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")
-    ? redirectTo
-    : "/dashboard";
+
+  // Hanya izinkan path absolut di origin yang sama. Backslash dan karakter
+  // kontrol ditolak karena browser/Next.js dapat menormalisasinya menjadi
+  // navigasi ke origin lain (mis. `/\evil.example` atau `//evil.example`).
+  if (
+    !redirectTo ||
+    !redirectTo.startsWith("/") ||
+    redirectTo.startsWith("//") ||
+    redirectTo.includes("\\") ||
+    /[\u0000-\u001F\u007F]/.test(redirectTo)
+  ) {
+    return "/dashboard";
+  }
+
+  try {
+    // Periksa juga bentuk yang sudah di-decode, supaya `%2F%2Fhost` dan
+    // `%5Chost` tidak lolos sebagai path lokal.
+    const decoded = decodeURIComponent(redirectTo);
+    if (
+      !decoded.startsWith("/") ||
+      decoded.startsWith("//") ||
+      decoded.includes("\\") ||
+      /[\u0000-\u001F\u007F]/.test(decoded)
+    ) {
+      return "/dashboard";
+    }
+
+    const target = new URL(redirectTo, window.location.origin);
+    if (target.origin !== window.location.origin) return "/dashboard";
+
+    // Normalisasi URL bisa mengubah `/%2e%2e/...` menjadi `//host`.
+    // Pastikan hasil akhirnya tetap path lokal dengan satu slash awal.
+    const safePath = `${target.pathname}${target.search}${target.hash}`;
+    if (!safePath.startsWith("/") || safePath.startsWith("//")) {
+      return "/dashboard";
+    }
+
+    return safePath;
+  } catch {
+    return "/dashboard";
+  }
 }
 
 export default function LoginPage() {

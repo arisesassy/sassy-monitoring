@@ -1,3 +1,4 @@
+import hmac
 import os
 import time
 from typing import List, Literal, Optional
@@ -14,18 +15,40 @@ SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 FASTAPI_SECRET = os.getenv("FASTAPI_SECRET")
 
+# Dokumentasi interaktif hanya dibuka jika diminta secara eksplisit.
+# Default production: /docs, /redoc, dan /openapi.json tidak tersedia.
+ENABLE_API_DOCS = os.getenv("ENABLE_API_DOCS", "false").strip().lower() in {
+    "1",
+    "true",
+    "yes",
+}
+
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "ALLOWED_ORIGINS",
+        "https://sassy.biz.id,https://www.sassy.biz.id,http://localhost:3000",
+    ).split(",")
+    if origin.strip()
+]
+
 app = FastAPI(
     title="SASSY PID Optimization Service",
     description="Backend service untuk training & optimasi parameter PID mesin pengering SASSY.",
     version="1.0.0",
+    docs_url="/docs" if ENABLE_API_DOCS else None,
+    redoc_url="/redoc" if ENABLE_API_DOCS else None,
+    openapi_url="/openapi.json" if ENABLE_API_DOCS else None,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ALLOWED_ORIGINS,
+    # Autentikasi memakai Bearer token, bukan cookie, jadi credentialed
+    # cross-origin request tidak diperlukan.
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 security = HTTPBearer(auto_error=False)
@@ -57,7 +80,10 @@ def verify_secret(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="FASTAPI_SECRET belum dikonfigurasi di environment.",
         )
-    if not credentials or credentials.credentials != FASTAPI_SECRET:
+    supplied = credentials.credentials.encode("utf-8") if credentials else b""
+    if not credentials or not hmac.compare_digest(
+        supplied, FASTAPI_SECRET.encode("utf-8")
+    ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token otorisasi tidak valid atau tidak disertakan.",

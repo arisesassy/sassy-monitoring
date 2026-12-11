@@ -54,16 +54,71 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 3. Teruskan request ke FastAPI di Render
+  // 3. Baca dan validasi body. Body opsional, tetapi jika dikirim harus
+  // berupa objek JSON yang hanya berisi field yang dikenal FastAPI.
   const targetUrl = `${fastApiUrl.replace(/\/$/, "")}/train-pid`;
-  let payload: unknown = undefined;
+  const payload: Record<string, unknown> = {};
+
   try {
+    const declaredLength = Number(request.headers.get("content-length") ?? "0");
+    if (Number.isFinite(declaredLength) && declaredLength > 8_192) {
+      return NextResponse.json(
+        { error: "Payload terlalu besar." },
+        { status: 413 }
+      );
+    }
+
     const rawBody = await request.text();
     if (rawBody) {
-      payload = JSON.parse(rawBody);
+      if (rawBody.length > 8_192) {
+        return NextResponse.json(
+          { error: "Payload terlalu besar." },
+          { status: 413 }
+        );
+      }
+
+      const parsed: unknown = JSON.parse(rawBody);
+
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return NextResponse.json(
+          { error: "Body harus berupa objek JSON." },
+          { status: 400 }
+        );
+      }
+
+      const candidate = parsed as Record<string, unknown>;
+
+      if (candidate.material_type !== undefined) {
+        if (
+          candidate.material_type !== "Kain" &&
+          candidate.material_type !== "Kulit"
+        ) {
+          return NextResponse.json(
+            { error: "material_type harus 'Kain' atau 'Kulit'." },
+            { status: 400 }
+          );
+        }
+        payload.material_type = candidate.material_type;
+      }
+
+      if (candidate.session_id !== undefined) {
+        if (
+          typeof candidate.session_id !== "string" ||
+          candidate.session_id.length > 100
+        ) {
+          return NextResponse.json(
+            { error: "session_id tidak valid." },
+            { status: 400 }
+          );
+        }
+        payload.session_id = candidate.session_id;
+      }
     }
   } catch {
-    // Body opsional
+    return NextResponse.json(
+      { error: "Body bukan JSON yang valid." },
+      { status: 400 }
+    );
   }
 
   try {
@@ -74,7 +129,7 @@ export async function POST(request: NextRequest) {
         "Content-Type": "application/json",
         ...(fastApiSecret ? { Authorization: `Bearer ${fastApiSecret}` } : {}),
       },
-      body: payload ? JSON.stringify(payload) : JSON.stringify({}),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(90000),
     });
 

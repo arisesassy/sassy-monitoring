@@ -18,3 +18,7 @@ services:
         sync: false
       - key: FASTAPI_SECRET
         generateValue: true
+      - key: ENABLE_API_DOCS
+        value: "false"
+      - key: ALLOWED_ORIGINS
+        value: "https://sassy.biz.id,https://www.sassy.biz.id"

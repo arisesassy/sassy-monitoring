@@ -6,9 +6,20 @@ interface SessionDetailProps {
   session: SessionItem;
 }
 
+function toCsvCell(value: string) {
+  // Netralisasi formula injection: spreadsheet mengevaluasi sel yang diawali
+  // =, +, -, @, tab, atau CR. Awali dengan apostrof agar dibaca sebagai teks,
+  // lalu quote bila sel mengandung pemisah, quote, atau baris baru.
+  const text = String(value ?? "");
+  const neutralized = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+
+  return /[",\r\n]/.test(neutralized)
+    ? `"${neutralized.replace(/"/g, '""')}"`
+    : neutralized;
+}
+
 export function SessionDetail({ session }: SessionDetailProps) {
   function handleExportCSV() {
-    // Generate dummy CSV
     const rows = [
       ["Sesi", "Waktu", "Bahan", "Target Suhu", "Durasi", "Status"],
       [
@@ -21,14 +32,21 @@ export function SessionDetail({ session }: SessionDetailProps) {
       ],
     ];
     const csvContent =
-      "data:text/csv;charset=utf-8," + rows.map((e) => e.join(",")).join("\n");
-    const encodedUri = encodeURI(csvContent);
+      "\uFEFF" +
+      rows.map((row) => row.map((cell) => toCsvCell(cell)).join(",")).join("\r\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `sesi_${session.code}.csv`);
+    const safeCode =
+      session.code.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80) || "export";
+
+    link.setAttribute("href", url);
+    link.setAttribute("download", `sesi_${safeCode}.csv`);
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
   return (
