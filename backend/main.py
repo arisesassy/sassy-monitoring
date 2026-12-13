@@ -1,4 +1,6 @@
+import base64
 import hmac
+import json
 import os
 import time
 from typing import List, Literal, Optional
@@ -128,6 +130,28 @@ def root():
     }
 
 
+def describe_supabase_key() -> str:
+    """Laporkan peran kunci Supabase tanpa membocorkan nilainya.
+
+    Dipakai untuk mendiagnosis error RLS 42501: kunci yang seharusnya
+    `service_role` bisa saja tertukar dengan kunci `anon` di environment.
+    """
+    key = SUPABASE_SERVICE_ROLE_KEY or ""
+    if not key:
+        return "missing"
+    if key.startswith("sb_secret_"):
+        return "secret"
+    if key.startswith("sb_publishable_"):
+        return "publishable"
+    try:
+        payload_b64 = key.split(".")[1]
+        payload_b64 += "=" * (-len(payload_b64) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(payload_b64))
+        return str(payload.get("role", "unknown"))
+    except Exception:
+        return "unknown"
+
+
 @app.get("/health")
 def health_check():
     """Health check endpoint untuk Render / keepalive."""
@@ -137,6 +161,7 @@ def health_check():
         "status": "ok",
         "timestamp": time.time(),
         "supabase_configured": supabase_configured,
+        "supabase_key_role": describe_supabase_key(),
         "secret_configured": secret_configured,
     }
 
