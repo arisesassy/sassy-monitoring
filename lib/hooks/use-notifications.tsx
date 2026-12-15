@@ -83,9 +83,14 @@ const NotificationsContext = createContext<NotificationsContextType>({
 });
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
-  const { telemetry, isDeviceOnline, hasDevicePresence, lastDeviceSeenAt } =
-    useTelemetry();
-  const { control } = useSessionControl();
+  const {
+    telemetry,
+    isDeviceOnline,
+    hasDevicePresence,
+    lastDeviceSeenAt,
+    isInitialLoading: isTelemetryLoading,
+  } = useTelemetry();
+  const { control, isLoading: isControlLoading } = useSessionControl();
   // Inisialisasi dari localStorage langsung di klien. Output yang bergantung
   // pada nilai ini (badge dan daftar) digate oleh `hydrated`, jadi render
   // server dan hidrasi pertama tetap sama.
@@ -144,7 +149,12 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
   const notifications: AppNotification[] = [];
 
-  if (!isDeviceOnline) {
+  // Tunda peringatan offline sampai data awal telemetri DAN session_control
+  // selesai dimuat. Sebelum itu, `lastDeviceSeenAt` bisa berubah dari satu
+  // sumber ke sumber lain dan membuat id episode berganti sebentar.
+  const isInitialLoading = isTelemetryLoading || isControlLoading;
+
+  if (!isInitialLoading && !isDeviceOnline) {
     // Id berbasis episode: satu peringatan putus untuk tiap heartbeat
     // terakhir. Menutup satu outage tidak menyembunyikan outage berikutnya.
     notifications.push({

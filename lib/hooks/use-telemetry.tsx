@@ -116,6 +116,8 @@ interface TelemetryContextType {
   /** False sampai row telemetri pertama diterima. */
   hasReceivedData: boolean;
   lastTelemetryAt: Date | null;
+  /** True sampai fetch telemetri awal selesai (sukses maupun gagal). */
+  isInitialLoading: boolean;
   /** Online dan session_control berstatus idle/stopped. */
   isStandby: boolean;
   /** Status mesin yang sudah memperhitungkan koneksi dan status standby. */
@@ -133,6 +135,7 @@ const TelemetryContext = createContext<TelemetryContextType>({
   lastDeviceSeenAt: null,
   hasReceivedData: false,
   lastTelemetryAt: null,
+  isInitialLoading: true,
   isStandby: false,
   displayMachineStatus: "Mesin Mati",
 });
@@ -146,6 +149,7 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
   const [isDeviceOnline, setIsDeviceOnline] = useState(false);
   const [hasReceivedData, setHasReceivedData] = useState(false);
   const [lastTelemetryAt, setLastTelemetryAt] = useState<Date | null>(null);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
 
   const telemetryRef = useRef<TelemetryData>(DEFAULT_TELEMETRY);
   const lastTelemetryAtRef = useRef<Date | null>(null);
@@ -216,33 +220,42 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
 
     // 1. Initial fetch: status terbaru + riwayat 20 menit terakhir.
     async function fetchInitial() {
-      const { data, error } = await supabase
-        .from("telemetry")
-        .select("*")
-        .order("timestamp", { ascending: false })
-        .limit(MAX_HISTORY_POINTS);
+      try {
+        const { data, error } = await supabase
+          .from("telemetry")
+          .select("*")
+          .order("timestamp", { ascending: false })
+          .limit(MAX_HISTORY_POINTS);
 
-      if (error) {
-        console.error("[useTelemetry] fetch error:", error.message, error);
-        return;
+        if (!isMounted) return;
+
+        if (error) {
+          console.error("[useTelemetry] fetch error:", error.message, error);
+          return;
+        }
+
+        if (!data || data.length === 0) return;
+
+        applyTelemetry(data[0] as TelemetryData);
+
+        const cutoff = Date.now() - CHART_WINDOW_MS;
+        const points = data
+          .slice()
+          .reverse()
+          .map((row) => ({
+            timestamp: parseTimestamp(row.timestamp),
+            temp: Number(row.temp_actual),
+            target: Number(row.temp_target),
+          }))
+          .filter((p) => p.timestamp.getTime() >= cutoff);
+
+        setHistoryPoints((prev) => mergeHistoryPoints(prev, points));
+      } finally {
+        // Lepas gate notifikasi offline setelah data awal (atau kegagalan)
+        // diketahui, supaya badge tidak berkedip dengan id "waiting" yang
+        // berbeda dari id episode terakhir yang sudah dibaca.
+        if (isMounted) setIsInitialLoading(false);
       }
-
-      if (!data || data.length === 0 || !isMounted) return;
-
-      applyTelemetry(data[0] as TelemetryData);
-
-      const cutoff = Date.now() - CHART_WINDOW_MS;
-      const points = data
-        .slice()
-        .reverse()
-        .map((row) => ({
-          timestamp: parseTimestamp(row.timestamp),
-          temp: Number(row.temp_actual),
-          target: Number(row.temp_target),
-        }))
-        .filter((p) => p.timestamp.getTime() >= cutoff);
-
-      setHistoryPoints((prev) => mergeHistoryPoints(prev, points));
     }
 
     fetchInitial();
@@ -368,6 +381,7 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
         lastDeviceSeenAt,
         hasReceivedData,
         lastTelemetryAt,
+        isInitialLoading,
     isStandby,
     displayMachineStatus,
       }}
