@@ -20,7 +20,7 @@ const team: LanyardMember[] = [
     tone: 2,
     bio: "Merangkai sensor suhu dan level air serta pengiriman data ESP32-S3.",
     tags: ["ESP32-S3", "Sensor", "Firmware"],
-    // Foto menyusul: kartu memakai inisial sampai /images/arif.webp tersedia.
+    image: "/images/arif.webp",
   },
   {
     id: "hilman",
@@ -50,7 +50,7 @@ const team: LanyardMember[] = [
     tone: 5,
     bio: "Mengelola catatan rapat, dokumen proyek, dan anggaran komponen.",
     tags: ["Keuangan", "Dokumentasi", "RAB"],
-    // Foto menyusul: kartu memakai inisial sampai /images/dinda.webp tersedia.
+    image: "/images/dinda.webp",
   },
   {
     id: "zahra",
