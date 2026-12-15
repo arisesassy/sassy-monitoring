@@ -50,7 +50,7 @@ export function DeviceModel() {
   }, [registered, enabled]);
 
   return (
-    <section id="model-3d" aria-labelledby="model-title" className="mx-auto max-w-[1400px] px-5 pb-24 sm:px-8 md:pb-32 lg:px-12">
+    <section id="device-model" aria-labelledby="model-title" className="mx-auto max-w-[1400px] px-5 pb-24 sm:px-8 md:pb-32 lg:px-12">
       <div className="border-t border-[#DCE0D4] pt-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

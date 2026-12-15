@@ -258,9 +258,9 @@ export function DeviceSchematic() {
   };
 
   return (
-    <section id="skematik" aria-labelledby="skematik-title" className="mx-auto max-w-[1400px] px-5 pb-24 sm:px-8 md:pb-32 lg:px-12">
+    <section id="schematic" aria-labelledby="schematic-title" className="mx-auto max-w-[1400px] px-5 pb-24 sm:px-8 md:pb-32 lg:px-12">
       <div className="border-t border-[#DCE0D4] pt-16">
-        <h2 id="skematik-title" className="text-[clamp(2rem,3.5vw,3.5rem)] font-semibold leading-tight tracking-[-0.05em]">
+        <h2 id="schematic-title" className="text-[clamp(2rem,3.5vw,3.5rem)] font-semibold leading-tight tracking-[-0.05em]">
           Skematik perangkat
         </h2>
         <p className="mt-4 max-w-[60ch] text-base leading-7 text-[#4F5949]">

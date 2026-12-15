@@ -363,3 +363,53 @@
   --chart-4: #82916c;
   --chart-5: #b8c3a4;
 }
+
+/* Panduan: entrance hanya untuk hero, bukan setiap section. */
+@media (prefers-reduced-motion: no-preference) {
+  .guide-enter {
+    animation: guide-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .guide-enter-late {
+    animation-delay: 0.12s;
+  }
+
+  .guide-expand-enter {
+    animation: guide-expand-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes guide-expand-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes guide-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .guide-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Semua panel expandable ikut tercetak, bukan hanya yang sedang terbuka. */
+  .guide-expandable-panel[hidden] {
+    display: block !important;
+  }
+}

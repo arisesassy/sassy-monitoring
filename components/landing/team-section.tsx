@@ -77,14 +77,14 @@ const team: LanyardMember[] = [
 export function TeamSection() {
   return (
     <section
-      id="tim"
-      aria-labelledby="tim-title"
+      id="team"
+      aria-labelledby="team-title"
       className="mx-auto max-w-[1400px] px-5 pb-24 sm:px-8 md:pb-32 lg:px-12"
     >
       <div className="border-t border-[#DCE0D4] pt-16 md:pt-24">
         <p className="text-xs font-semibold tracking-[0.16em] text-[#536431] uppercase">Tim ARISE</p>
         <h2
-          id="tim-title"
+          id="team-title"
           className="mt-6 max-w-[720px] text-[clamp(2.25rem,4.3vw,4.5rem)] font-semibold leading-[1.08] tracking-[-0.05em]"
         >
           Orang-orang di balik <span className="text-[#6E8143]">SASSY.</span>

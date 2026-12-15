@@ -84,9 +84,9 @@ export function ElectronicsFlow() {
 
   return (
     <>
-      <section id="skema" aria-labelledby="skema-title" className="mx-auto max-w-[1400px] px-5 pb-24 sm:px-8 md:pb-32 lg:px-12">
+      <section id="system" aria-labelledby="system-title" className="mx-auto max-w-[1400px] px-5 pb-24 sm:px-8 md:pb-32 lg:px-12">
         <div className="border-t border-[#DCE0D4] pt-16 md:pt-24">
-          <h2 id="skema-title" className="max-w-[800px] text-[clamp(2.25rem,4.3vw,4.5rem)] font-semibold leading-[1.08] tracking-[-0.05em]">Arsitektur sistem.<br /><span className="text-[#6E8143]">Satu alur terhubung.</span></h2>
+          <h2 id="system-title" className="max-w-[800px] text-[clamp(2.25rem,4.3vw,4.5rem)] font-semibold leading-[1.08] tracking-[-0.05em]">Arsitektur sistem.<br /><span className="text-[#6E8143]">Satu alur terhubung.</span></h2>
           <p className="mt-5 max-w-[58ch] text-base leading-[1.8] text-[#4F5949] sm:text-lg">Dari pembacaan sensor hingga optimasi PID. Pilih blok untuk melihat protokol dan datanya; aktivasi parameter PID tetap memerlukan persetujuan admin.</p>
           <div className="mt-12 rounded-2xl border border-[#DCE0D4] bg-[#EEF1E9] p-3 sm:p-8 md:mt-16">
             <div role="region" aria-label="Diagram arsitektur sistem, geser horizontal untuk melihat semua blok" tabIndex={0} className="overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431]">

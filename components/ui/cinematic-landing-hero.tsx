@@ -56,7 +56,7 @@ export function CinematicHero() {
         const device = "[data-hero-device]";
         const stage = "[data-hero-stage]";
         const leaves = ".hero-leaf";
-        const anchor = sectionRef.current!.querySelector<HTMLElement>("#perangkat")!;
+        const anchor = sectionRef.current!.querySelector<HTMLElement>("#device")!;
 
         gsap.set(detail, { y: 18 });
         gsap.set(scene, { y: () => window.innerHeight * 1.15 });
@@ -101,7 +101,7 @@ export function CinematicHero() {
           .to([device, badges], { autoAlpha: 0, scale: 0.88, y: -24, duration: 0.12, ease: "power2.in" }, 0.66)
           .to(stage, { scaleX: 0.92, scaleY: 0.82, borderRadius: 32, duration: 0.1, ease: "power2.inOut" }, 0.78)
           .to(scene, { y: () => -window.innerHeight * 1.15, duration: 0.12, ease: "power2.inOut" }, 0.88);
-        if (location.hash === "#perangkat") window.scrollTo(0, Number(anchor.dataset.scrollPosition));
+        if (location.hash === "#device") window.scrollTo(0, Number(anchor.dataset.scrollPosition));
 
         // Parallax pointer halus untuk dua glass badge; berhenti saat pointer kasar.
         const stageEl = sectionRef.current!.querySelector<HTMLElement>(stage)!;
@@ -186,7 +186,7 @@ export function CinematicHero() {
             SASSY memantau suhu dan pembakaran saat mengukus kain dan kulit.
           </p>
           <div data-hero-intro="detail" className="mt-7">
-            <OriginButton href="#perangkat">Lihat perangkat</OriginButton>
+            <OriginButton href="#device">Lihat perangkat</OriginButton>
           </div>
         </div>
       </div>
@@ -196,7 +196,7 @@ export function CinematicHero() {
         className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
       >
         <div data-hero-stage className="hero-stage absolute inset-0" />
-        <div id="perangkat" className="relative mx-auto w-[90%] max-w-[1400px] [perspective:1200px]">
+        <div id="device" className="relative mx-auto w-[90%] max-w-[1400px] [perspective:1200px]">
           <div data-hero-device className="relative aspect-[2.15/1] w-full">
             <Image
               src="/images/home-hero-device.webp"
@@ -254,7 +254,7 @@ export function CinematicHero() {
               Kenali cara SASSY membaca suhu dan pembakaran, lalu mengirimnya ke dashboard admin.
             </p>
             <div className="mt-6 flex justify-center">
-              <OriginButton href="#tentang" className="pointer-events-auto">Kenali SASSY</OriginButton>
+              <OriginButton href="#about" className="pointer-events-auto">Kenali SASSY</OriginButton>
             </div>
           </div>
         </div>

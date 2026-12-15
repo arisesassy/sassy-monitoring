@@ -2,11 +2,11 @@ import Link from "next/link";
 import Image from "next/image";
 
 const links = [
-  { href: "#perangkat", label: "Perangkat" },
-  { href: "#tentang", label: "Tentang" },
-  { href: "#skema", label: "Skema" },
-  { href: "#komponen", label: "Komponen" },
-  { href: "#tim", label: "Tim" },
+  { href: "#device", label: "Perangkat" },
+  { href: "#about", label: "Tentang" },
+  { href: "#system", label: "Skema" },
+  { href: "#components", label: "Komponen" },
+  { href: "#team", label: "Tim" },
   { href: "#faq", label: "FAQ" },
 ];
 
@@ -47,6 +47,11 @@ export function Footer() {
                   </a>
                 </li>
               ))}
+              <li>
+                <Link href="/guide" className="text-[#E4EBD9] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F8F9F5]">
+                  Panduan
+                </Link>
+              </li>
               <li>
                 <Link href="/login" className="text-[#E4EBD9] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F8F9F5]">
                   Masuk Admin

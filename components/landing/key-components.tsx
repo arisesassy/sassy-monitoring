@@ -25,10 +25,10 @@ const subsystems = [
 
 export function KeyComponents() {
   return (
-    <section id="komponen" aria-labelledby="komponen-title" className="mx-auto max-w-[1400px] px-5 pb-20 sm:px-8 md:pb-28 lg:px-12">
+    <section id="components" aria-labelledby="components-title" className="mx-auto max-w-[1400px] px-5 pb-20 sm:px-8 md:pb-28 lg:px-12">
       <div className="border-t border-[#DCE0D4] pt-16 md:pt-20">
         <div className="grid gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end md:gap-12">
-          <h2 id="komponen-title" className="max-w-[22ch] text-[clamp(2.25rem,4.3vw,4.5rem)] font-semibold leading-[1.08] tracking-[-0.05em]">
+          <h2 id="components-title" className="max-w-[22ch] text-[clamp(2.25rem,4.3vw,4.5rem)] font-semibold leading-[1.08] tracking-[-0.05em]">
             Empat bagian yang menjalankan <span className="text-[#617438]">pengukusan.</span>
           </h2>
           <div className="max-w-[42ch] md:justify-self-end">

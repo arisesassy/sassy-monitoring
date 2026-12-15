@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
+import { CircleHelp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNotifications } from "@/lib/hooks/use-notifications";
 import { supabase } from "@/lib/supabase";
@@ -165,6 +166,19 @@ export function Navbar({ className }: NavbarProps) {
       </nav>
 
       <div className="sm:flex-1 shrink-0 flex justify-end items-center gap-1.5 sm:gap-3">
+        {/* Help / Guide */}
+        <Link
+          href="/guide"
+          aria-label="Buka panduan penggunaan"
+          title="Panduan penggunaan"
+          className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#EFEFEA] border border-[#ECEEE5] shadow-sm flex items-center justify-center text-[#555] hover:bg-[#E5E6DF] hover:text-[#536431] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6E8143]"
+        >
+          <CircleHelp
+            aria-hidden="true"
+            className="w-[18px] h-[18px] sm:w-5 sm:h-5"
+          />
+        </Link>
+
         {/* Notification Icon */}
         <div ref={notifRef} className="relative">
           <button
