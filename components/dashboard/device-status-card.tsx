@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTelemetry } from "@/lib/hooks/use-telemetry";
+import { useSessionControl } from "@/lib/hooks/use-session-control";
 import { getProcessPhase } from "@/lib/process-config";
+import { toastError } from "@/lib/toast-helpers";
 
 /**
  * Umur heartbeat terakhir. Render pertama memakai jam absolut agar HTML
@@ -87,7 +90,25 @@ export function DeviceStatusCard() {
     lastDeviceSeenAt,
     displayMachineStatus,
     isStandby,
+    refreshTelemetry,
   } = useTelemetry();
+  const { refreshControl } = useSessionControl();
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  async function handleRefresh() {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+
+    try {
+      await Promise.all([refreshTelemetry(), refreshControl()]);
+    } catch (err) {
+      toastError(
+        err instanceof Error ? err.message : "Gagal menyegarkan status alat."
+      );
+    } finally {
+      setIsRefreshing(false);
+    }
+  }
 
   const isPaused = isDeviceOnline && displayMachineStatus === "Jeda";
 
@@ -141,25 +162,50 @@ export function DeviceStatusCard() {
       <div>
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-xs font-bold text-[#3B4132]">Status Alat</h3>
-          <span
-            role="status"
-            className={cn(
-              "inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-1 rounded-full",
-              chip.classes
-            )}
-          >
-            {isDeviceOnline ? (
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6E8143] opacity-50 motion-reduce:animate-none" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#6E8143]" />
-              </span>
-            ) : (
+          <div className="flex items-center gap-1.5">
+            <span
+              role="status"
+              className={cn(
+                "inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-1 rounded-full",
+                chip.classes
+              )}
+            >
+              {isDeviceOnline ? (
+                <span className="relative flex h-2 w-2 shrink-0">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#6E8143] opacity-50 motion-reduce:animate-none" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#6E8143]" />
+                </span>
+              ) : (
+                <span
+                  className={cn("h-2 w-2 shrink-0 rounded-full", chip.dot)}
+                />
+              )}
+              {chip.label}
+            </span>
+            <span className="group relative">
+              <button
+                type="button"
+                onClick={handleRefresh}
+                disabled={isRefreshing}
+                aria-label="Segarkan status alat"
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-[#ECEEE5] bg-[#FAFAF7] text-[#5B6250] shadow-sm transition hover:bg-[#E5E6DF] hover:text-[#2B3024] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6E8143] disabled:cursor-wait disabled:opacity-60"
+              >
+                <RefreshCw
+                  aria-hidden="true"
+                  className={cn(
+                    "h-3.5 w-3.5",
+                    isRefreshing && "animate-spin motion-reduce:animate-none"
+                  )}
+                />
+              </button>
               <span
-                className={cn("h-2 w-2 shrink-0 rounded-full", chip.dot)}
-              />
-            )}
-            {chip.label}
-          </span>
+                role="tooltip"
+                className="pointer-events-none absolute right-0 top-full z-20 mt-1.5 whitespace-nowrap rounded-lg bg-[#2B3024] px-2 py-1 text-[10px] font-medium text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+              >
+                Segarkan
+              </span>
+            </span>
+          </div>
         </div>
 
         <p

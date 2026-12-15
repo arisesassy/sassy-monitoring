@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -122,6 +123,8 @@ interface TelemetryContextType {
   isStandby: boolean;
   /** Status mesin yang sudah memperhitungkan koneksi dan status standby. */
   displayMachineStatus: MachineStatus;
+  /** Ambil ulang telemetri terbaru + riwayat 20 menit dari server. */
+  refreshTelemetry: () => Promise<void>;
 }
 
 const TelemetryContext = createContext<TelemetryContextType>({
@@ -138,6 +141,7 @@ const TelemetryContext = createContext<TelemetryContextType>({
   isInitialLoading: true,
   isStandby: false,
   displayMachineStatus: "Mesin Mati",
+  refreshTelemetry: async () => {},
 });
 
 export function TelemetryProvider({ children }: { children: ReactNode }) {
@@ -155,6 +159,14 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
   const lastTelemetryAtRef = useRef<Date | null>(null);
   const lastDeviceSeenAtRef = useRef<Date | null>(null);
   const controlStatusRef = useRef<string | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   // Aktivitas dari session_control hanya dihitung jika ditulis perangkat.
   // PATCH dari web tidak boleh membuat ESP32 terlihat online.
@@ -172,20 +184,30 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
     }
   }, [control?.status, control?.updated_at, control?.updated_by]);
 
-  useEffect(() => {
-    let isMounted = true;
-
-    function applyTelemetry(row: TelemetryData) {
-      telemetryRef.current = row;
-
+  const applyTelemetry = useCallback(
+    (row: TelemetryData, options?: { skipIfNotNewer?: boolean }) => {
       const receivedAt = parseTimestamp(row.timestamp);
+      const latest = lastTelemetryAtRef.current;
 
       if (
-        !lastTelemetryAtRef.current ||
-        receivedAt > lastTelemetryAtRef.current
+        !options?.skipIfNotNewer ||
+        !latest ||
+        receivedAt.getTime() > latest.getTime()
       ) {
-        lastTelemetryAtRef.current = receivedAt;
-        setLastTelemetryAt(receivedAt);
+        telemetryRef.current = row;
+
+        if (!latest || receivedAt > latest) {
+          lastTelemetryAtRef.current = receivedAt;
+          setLastTelemetryAt(receivedAt);
+        }
+
+        setTelemetry(row);
+        setHasReceivedData(true);
+
+        // Resync timer ke nilai asli dari server setiap row baru masuk.
+        setRemainingSeconds(
+          Math.max(0, Number(row.remaining_time_seconds) || 0)
+        );
       }
 
       if (
@@ -200,56 +222,66 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
       ) {
         setIsDeviceOnline(true);
       }
+    },
+    []
+  );
 
-      setTelemetry(row);
-      setHasReceivedData(true);
+  const fetchTelemetry = useCallback(
+    async (options?: { throwOnError?: boolean }) => {
+      const { data, error } = await supabase
+        .from("telemetry")
+        .select("*")
+        .order("timestamp", { ascending: false })
+        .limit(MAX_HISTORY_POINTS);
 
-      // Resync timer ke nilai asli dari server setiap row baru masuk.
-      setRemainingSeconds(
-        Math.max(0, Number(row.remaining_time_seconds) || 0)
+      if (error) {
+        console.error("[useTelemetry] fetch error:", error.message, error);
+        if (options?.throwOnError) {
+          throw new Error("Gagal memuat telemetri terbaru.");
+        }
+        return;
+      }
+
+      if (!mountedRef.current) return;
+      if (!data || data.length === 0) return;
+
+      applyTelemetry(data[0] as TelemetryData, {
+        skipIfNotNewer: options?.throwOnError,
+      });
+
+      const cutoff = Date.now() - CHART_WINDOW_MS;
+      const points = data
+        .slice()
+        .reverse()
+        .map((row) => ({
+          timestamp: parseTimestamp(row.timestamp),
+          temp: Number(row.temp_actual),
+          target: Number(row.temp_target),
+        }))
+        .filter((p) => p.timestamp.getTime() >= cutoff);
+
+      setHistoryPoints((prev) => mergeHistoryPoints(prev, points));
+
+      const seenAt = lastDeviceSeenAtRef.current;
+      setIsDeviceOnline(
+        !!seenAt &&
+          Date.now() - seenAt.getTime() <= DEVICE_PRESENCE_TIMEOUT_MS
       );
+    },
+    [applyTelemetry]
+  );
 
-      const point: HistoryPoint = {
-        timestamp: receivedAt,
-        temp: Number(row.temp_actual),
-        target: Number(row.temp_target),
-      };
+  const refreshTelemetry = useCallback(async () => {
+    await fetchTelemetry({ throwOnError: true });
+  }, [fetchTelemetry]);
 
-      setHistoryPoints((prev) => mergeHistoryPoints(prev, [point]));
-    }
+  useEffect(() => {
+    let isMounted = true;
 
     // 1. Initial fetch: status terbaru + riwayat 20 menit terakhir.
     async function fetchInitial() {
       try {
-        const { data, error } = await supabase
-          .from("telemetry")
-          .select("*")
-          .order("timestamp", { ascending: false })
-          .limit(MAX_HISTORY_POINTS);
-
-        if (!isMounted) return;
-
-        if (error) {
-          console.error("[useTelemetry] fetch error:", error.message, error);
-          return;
-        }
-
-        if (!data || data.length === 0) return;
-
-        applyTelemetry(data[0] as TelemetryData);
-
-        const cutoff = Date.now() - CHART_WINDOW_MS;
-        const points = data
-          .slice()
-          .reverse()
-          .map((row) => ({
-            timestamp: parseTimestamp(row.timestamp),
-            temp: Number(row.temp_actual),
-            target: Number(row.temp_target),
-          }))
-          .filter((p) => p.timestamp.getTime() >= cutoff);
-
-        setHistoryPoints((prev) => mergeHistoryPoints(prev, points));
+        await fetchTelemetry();
       } finally {
         // Lepas gate notifikasi offline setelah data awal (atau kegagalan)
         // diketahui, supaya badge tidak berkedip dengan id "waiting" yang
@@ -285,7 +317,7 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
       isMounted = false;
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [applyTelemetry, fetchTelemetry]);
 
   // 3. Tick lokal 1 detik: timer hybrid + deteksi online/offline.
   useEffect(() => {
@@ -382,8 +414,9 @@ export function TelemetryProvider({ children }: { children: ReactNode }) {
         hasReceivedData,
         lastTelemetryAt,
         isInitialLoading,
-    isStandby,
-    displayMachineStatus,
+        isStandby,
+        displayMachineStatus,
+        refreshTelemetry,
       }}
     >
       {children}

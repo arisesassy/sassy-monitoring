@@ -79,6 +79,8 @@ interface SessionControlContextType {
   isLoading: boolean;
   isSaving: boolean;
   updateControl: (patch: SessionControlPatch) => Promise<void>;
+  /** Ambil ulang baris session_control id=1 dari server. */
+  refreshControl: () => Promise<void>;
 }
 
 const SessionControlContext = createContext<SessionControlContextType>({
@@ -86,6 +88,7 @@ const SessionControlContext = createContext<SessionControlContextType>({
   isLoading: true,
   isSaving: false,
   updateControl: async () => {},
+  refreshControl: async () => {},
 });
 
 export function SessionControlProvider({ children }: { children: ReactNode }) {
@@ -104,10 +107,17 @@ export function SessionControlProvider({ children }: { children: ReactNode }) {
     setControl(normalized);
   }, []);
 
-  useEffect(() => {
-    let isMounted = true;
+  const mountedRef = useRef(true);
 
-    async function fetchControl() {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const fetchControl = useCallback(
+    async (options?: { throwOnError?: boolean }) => {
       const { data, error } = await supabase
         .from("session_control")
         .select("*")
@@ -116,15 +126,31 @@ export function SessionControlProvider({ children }: { children: ReactNode }) {
 
       if (error) {
         console.error("[useSessionControl] fetch error:", error.message);
+        if (options?.throwOnError) {
+          throw new Error("Gagal memuat status kontrol terbaru.");
+        }
       }
 
-      if (isMounted) {
+      if (mountedRef.current) {
         if (data) commitControl(data as SessionControlRow);
         setIsLoading(false);
       }
+    },
+    [commitControl]
+  );
+
+  const refreshControl = useCallback(async () => {
+    await fetchControl({ throwOnError: true });
+  }, [fetchControl]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadInitial() {
+      await fetchControl();
     }
 
-    fetchControl();
+    void loadInitial();
 
     // Fallback polling: heartbeat standby datang tiap 10 detik. Polling ini
     // menjaga deteksi online tetap akurat jika kanal Realtime terputus.
@@ -151,7 +177,7 @@ export function SessionControlProvider({ children }: { children: ReactNode }) {
       clearInterval(pollInterval);
       supabase.removeChannel(channel);
     };
-  }, [commitControl]);
+  }, [fetchControl]);
 
   const updateControl = useCallback(
     async (patch: SessionControlPatch) => {
@@ -206,7 +232,7 @@ export function SessionControlProvider({ children }: { children: ReactNode }) {
 
   return (
     <SessionControlContext.Provider
-      value={{ control, isLoading, isSaving, updateControl }}
+      value={{ control, isLoading, isSaving, updateControl, refreshControl }}
     >
       {children}
     </SessionControlContext.Provider>
