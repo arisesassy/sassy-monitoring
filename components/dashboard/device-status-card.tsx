@@ -97,7 +97,6 @@ export function DeviceStatusCard() {
   const burner1Active = burnersTrusted && Boolean(telemetry?.burner1_active);
   const burner2Active = burnersTrusted && Boolean(telemetry?.burner2_active);
 
-  const isLockout = telemetry?.machine_status === "LOCKOUT";
   const phase =
     isDeviceOnline && displayMachineStatus === "Sedang Proses"
       ? getProcessPhase(telemetry)
@@ -125,21 +124,17 @@ export function DeviceStatusCard() {
   // jadi "Nonaktif" + badge "Terputus" bukan kalimat yang sama dua kali.
   const title = !isDeviceOnline
     ? "Nonaktif"
-    : isLockout
-      ? "LOCKOUT"
-      : displayMachineStatus === "Mesin Siap"
-        ? "Siap"
-        : displayMachineStatus === "Sedang Proses"
-          ? "Proses"
-          : displayMachineStatus;
+    : displayMachineStatus === "Mesin Siap"
+      ? "Siap"
+      : displayMachineStatus === "Sedang Proses"
+        ? "Proses"
+        : displayMachineStatus;
 
   const titleColor = !isDeviceOnline
     ? "text-[#9AA18F]"
-    : isLockout
-      ? "text-[#C24B3F]"
-      : displayMachineStatus === "Jeda"
-        ? "text-[#9C6A2F]"
-        : "text-[#5B6C36]";
+    : displayMachineStatus === "Jeda"
+      ? "text-[#9C6A2F]"
+      : "text-[#5B6C36]";
 
   return (
     <div className="custom-card lg:col-span-4 p-5 shadow-sm flex flex-col justify-between gap-5">
