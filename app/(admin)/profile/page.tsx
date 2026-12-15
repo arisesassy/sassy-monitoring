@@ -23,8 +23,13 @@ export default function ProfilePage() {
     supabase.auth
       .getUser()
       .then(({ data }) => {
+        if (!active) return;
+
         const current = data.user;
-        if (!active || !current) return;
+        if (!current) {
+          setProfile({ name: "Admin", username: "admin", role: "Administrator" });
+          return;
+        }
 
         const meta = current.user_metadata ?? {};
         const emailPrefix = current.email?.split("@")[0];
@@ -43,7 +48,10 @@ export default function ProfilePage() {
         });
       })
       .catch(() => {
-        /* biarkan nilai placeholder tetap tampil */
+        // Jangan biarkan halaman tertahan di "Memuat…" bila sesi gagal dibaca.
+        if (active) {
+          setProfile({ name: "Admin", username: "admin", role: "Administrator" });
+        }
       });
 
     return () => {

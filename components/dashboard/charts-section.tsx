@@ -28,7 +28,12 @@ export function ChartsSection() {
     lastTelemetryAt,
   } = useTelemetry();
 
-  const progress = safeNum(telemetry?.process_progress, 0);
+  // Saat perangkat offline, baris telemetri terakhir hanya riwayat. Jangan
+  // tampilkan progres lama seolah sesi masih berjalan; gauge menunggu alat
+  // terhubung dan kembali ke nilai asli begitu row baru masuk.
+  const progress = isDeviceOnline
+    ? safeNum(telemetry?.process_progress, 0)
+    : 0;
 
   // Target + zona ±2°C hanya relevan saat sesi berjalan/berakhir.
   // Saat standby (Siap/idle) chart cukup menampilkan suhu aktual.
@@ -94,7 +99,12 @@ export function ChartsSection() {
 
       {/* Process Progress Radial Gauge */}
       <div className="custom-card lg:col-span-5 p-7 shadow-sm flex flex-col justify-between min-h-[340px]">
-        <h2 className="text-base font-semibold text-[#3B4132]">Keseluruhan Proses</h2>
+        <div>
+          <h2 className="text-base font-semibold text-[#3B4132]">Keseluruhan Proses</h2>
+          {!isDeviceOnline && (
+            <p className="mt-1 text-xs text-[#767E69]">Menunggu alat terhubung.</p>
+          )}
+        </div>
         <div className="my-auto pt-2">
           <ProcessGauge progress={progress} />
         </div>

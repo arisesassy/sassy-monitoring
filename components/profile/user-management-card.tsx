@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { toastSuccess, toastError } from "@/lib/toast-helpers";
 
@@ -25,6 +25,13 @@ export function UserManagementCard({
   const [name, setName] = useState(initialName);
   const [password, setPassword] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  // Profil diambil asinkron setelah render pertama. Sinkronkan nama saat
+  // data siap, tetapi jangan timpa ketikan yang sedang berjalan.
+  const isNameDirtyRef = useRef(false);
+
+  useEffect(() => {
+    if (!isNameDirtyRef.current) setName(initialName);
+  }, [initialName]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -57,6 +64,7 @@ export function UserManagementCard({
       }
 
       setName(trimmedName);
+      isNameDirtyRef.current = false;
       onNameSaved?.(trimmedName);
       setPassword("");
       toastSuccess("Perubahan berhasil disimpan");
@@ -70,6 +78,7 @@ export function UserManagementCard({
   }
 
   function handleReset() {
+    isNameDirtyRef.current = false;
     setName(initialName);
     setPassword("");
   }
@@ -121,7 +130,10 @@ export function UserManagementCard({
             name="nama"
             type="text"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              isNameDirtyRef.current = true;
+              setName(e.target.value);
+            }}
             disabled={isSaving}
             className="w-full h-10 px-5 rounded-full border-[1.5px] border-[#A8B294] focus:border-[#728248] focus:ring-2 focus:ring-[#728248]/15 outline-none text-sm text-[#3F482B] bg-transparent transition disabled:opacity-60 disabled:cursor-not-allowed"
           />

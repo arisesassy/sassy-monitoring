@@ -294,7 +294,7 @@ export function Navbar({ className }: NavbarProps) {
                       {n.text}
                     </p>
                     <p className="text-[10px] text-[#9AA18F] mt-0.5">
-                      {formatNotifTime(n.createdAt)}
+                      {n.createdAt ? formatNotifTime(n.createdAt) : "Menunggu data"}
                     </p>
                   </div>
                   <button
