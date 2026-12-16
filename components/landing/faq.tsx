@@ -22,7 +22,7 @@ export function Faq() {
             Pertanyaan yang sering <span className="text-[#6E8143]">muncul.</span>
           </h2>
           <p className="mt-5 max-w-[40ch] text-base leading-[1.8] text-[#4F5949] sm:text-lg">
-            Kenali fungsi alat, alur data, dan akses ke pemantauan SASSY.
+            Kenali fungsi alat, mekanisme keamanan, dan cara kerja pemantauan SASSY.
           </p>
         </div>
 
