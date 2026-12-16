@@ -7,7 +7,7 @@ import { GuideNetwork } from "@/components/guide/guide-network";
 import { GuideOperation } from "@/components/guide/guide-operation";
 import { GuideTroubleshooting } from "@/components/guide/guide-troubleshooting";
 import { GuideMaintenance } from "@/components/guide/guide-maintenance";
-import { GuideFooter } from "@/components/guide/guide-footer";
+import { Footer } from "@/components/landing/footer";
 import { GuideStructuredData } from "@/components/seo/guide-structured-data";
 import { ogImage, siteName } from "@/lib/site-config";
 
@@ -74,7 +74,9 @@ export default function GuidePage() {
           </div>
         </div>
       </main>
-      <GuideFooter />
+      <div className="print:hidden">
+        <Footer />
+      </div>
     </div>
   );
 }

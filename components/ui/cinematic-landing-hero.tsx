@@ -168,7 +168,15 @@ export function CinematicHero() {
         <Link href="/" className="text-lg font-extrabold tracking-[-0.05em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6E8143]">
           SASSY<span className="text-[#6E8143]">.</span>
         </Link>
-        <OriginButton href="/login" variant="secondary" className="h-9 px-4">Masuk Admin</OriginButton>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            href="/guide"
+            className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-[#3B472D] transition-colors hover:bg-[#E8ECDD] hover:text-[#2B3024] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6E8143]"
+          >
+            Panduan
+          </Link>
+          <OriginButton href="/login" variant="secondary" className="h-9 px-4">Masuk Admin</OriginButton>
+        </div>
       </header>
 
       <div data-hero-copy className="relative z-10 mx-auto flex w-full max-w-[1304px] flex-1 flex-col justify-center py-10 md:pb-20">

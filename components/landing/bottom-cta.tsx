@@ -12,7 +12,12 @@ export function BottomCta() {
             Dashboard tersedia khusus bagi admin yang memiliki akun.
           </p>
         </div>
-        <OriginButton href="/login" className="w-fit shrink-0">Masuk Admin</OriginButton>
+        <div className="flex flex-wrap gap-3 md:justify-end">
+          <OriginButton href="/guide" variant="secondary" className="shrink-0">
+            Baca panduan
+          </OriginButton>
+          <OriginButton href="/login" className="w-fit shrink-0">Masuk Admin</OriginButton>
+        </div>
       </div>
     </section>
   );

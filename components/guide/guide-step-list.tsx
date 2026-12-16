@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { GuideStep } from "@/lib/guide-content";
+import type { GuidePoint, GuideStep } from "@/lib/guide-content";
 
 /** Baris checklist: centang dalam lingkaran tint + frasa pembuka tebal. */
 export function GuideChecklist({ items }: { items: readonly string[] }) {
@@ -35,6 +35,36 @@ export function GuideChecklist({ items }: { items: readonly string[] }) {
         );
       })}
     </ul>
+  );
+}
+
+/** Baris sub-poin berlabel: label tebal di atas detailnya. */
+export function GuidePointList({ points }: { points: readonly GuidePoint[] }) {
+  return (
+    <dl className="max-w-[62ch] space-y-3.5">
+      {points.map((point) => (
+        <div key={point.label} className="flex gap-3">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[#E7EFD9]"
+          >
+            <Check
+              aria-hidden="true"
+              strokeWidth={3}
+              className="size-3.5 text-[#536431]"
+            />
+          </span>
+          <div>
+            <dt className="text-[15px] font-semibold leading-[1.6] text-[#2B3024]">
+              {point.label}
+            </dt>
+            <dd className="mt-0.5 text-[15px] leading-[1.75] text-[#454E3E]">
+              {point.detail}
+            </dd>
+          </div>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -114,6 +144,12 @@ export function GuideStepList({
             {item.bullets && (
               <div className="mt-3.5">
                 <GuideChecklist items={item.bullets} />
+              </div>
+            )}
+
+            {item.points && (
+              <div className="mt-3.5">
+                <GuidePointList points={item.points} />
               </div>
             )}
           </div>

@@ -2,12 +2,12 @@ import Link from "next/link";
 import Image from "next/image";
 
 const links = [
-  { href: "#device", label: "Perangkat" },
-  { href: "#about", label: "Tentang" },
-  { href: "#system", label: "Skema" },
-  { href: "#components", label: "Komponen" },
-  { href: "#team", label: "Tim" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#device", label: "Perangkat" },
+  { href: "/#about", label: "Tentang" },
+  { href: "/#system", label: "Skema" },
+  { href: "/#components", label: "Komponen" },
+  { href: "/#team", label: "Tim" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export function Footer() {

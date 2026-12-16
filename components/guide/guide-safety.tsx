@@ -22,8 +22,9 @@ export function GuideSafety() {
       </div>
 
       <GuideNote title="Penting" tone="danger" className="mt-8">
-        Jangan menunggu dashboard saat darurat. Hentikan alat dari panel
-        lokal, lalu tutup gas.
+        Saat keadaan darurat, selalu utamakan panel fisik atau cabut kabel
+        adaptor 24V. Katup gas utama (motorized ball valve) dirancang menutup
+        otomatis begitu aliran listrik terputus.
       </GuideNote>
     </GuideSectionShell>
   );

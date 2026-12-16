@@ -40,7 +40,7 @@ export function GuideNote({
     >
       <p
         className={cn(
-          "shrink-0 text-sm font-bold leading-[1.75] sm:w-36",
+          "shrink-0 text-sm font-bold leading-[1.75] sm:w-44",
           style.label
         )}
       >

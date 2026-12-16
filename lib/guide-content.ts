@@ -7,7 +7,7 @@ export const guideSections = [
     label: "Keselamatan",
     title: "Aman sebelum menyalakan api",
     intro:
-      "Api, uap, dan gas selalu ada selama sesi berjalan. Baca bab ini sebelum menyalakan burner pertama kali.",
+      "Sistem ini melibatkan api pembakaran gas LPG, uap air bertekanan panas, dan tegangan listrik 24V. Pastikan seluruh poin keselamatan terpenuhi sebelum memulai sesi.",
   },
   {
     id: "network",
@@ -21,9 +21,9 @@ export const guideSections = [
     id: "operation",
     number: "03",
     label: "Pengoperasian",
-    title: "Jalankan satu sesi",
+    title: "Jalankan satu sesi pengukusan",
     intro:
-      "Urutan yang sama setiap sesi. Periksa semua parameter sebelum menekan Mulai, karena input terkunci setelah sesi berjalan.",
+      "Ikuti urutan langkah berikut setiap kali memulai produksi. Pilih salah satu metode pengaturan (melalui Web Dashboard atau Panel Kontrol Fisik) agar perintah tidak berbenturan.",
   },
   {
     id: "troubleshooting",
@@ -37,60 +37,70 @@ export const guideSections = [
     id: "maintenance",
     number: "05",
     label: "Maintenance",
-    title: "Rawat alat setelah dipakai",
+    title: "Perawatan berkala perangkat keras",
     intro:
-      "Pemeriksaan fisik dilakukan di alat. Dashboard hanya mencatat data yang dikirim sensor.",
+      "Lakukan pemeriksaan dan pembersihan fisik secara rutin agar pembacaan sensor tetap akurat, pergerakan katup gas lancar, dan komponen panel terlindung dari panas maupun uap air.",
   },
 ] as const;
 
 export type GuideSectionId = (typeof guideSections)[number]["id"];
+
+export interface GuidePoint {
+  label: string;
+  detail: string;
+}
 
 export interface GuideStep {
   title: string;
   body?: string;
   note?: string;
   bullets?: string[];
+  points?: GuidePoint[];
 }
 
 export const safetySteps: GuideStep[] = [
   {
-    title: "Jangan tinggalkan alat saat burner menyala",
-    body: "Tetap berada di area kerja sampai sesi dijeda atau selesai.",
+    title: "Pastikan air kukusan terisi sebelum menyalakan alat",
+    body: "Periksa ketinggian air di dasar chamber secara visual sebelum menutup penutup. Alat belum dilengkapi sensor level air otomatis, sehingga air yang habis saat proses berjalan dapat merusak chamber dan sensor suhu.",
   },
   {
-    title: "Pakai pelindung panas sebelum membuka penutup",
-    body: "Tunggu uap mereda, buka perlahan, dan jauhkan wajah dari bukaan. Penutup dan pipa tetap panas setelah api mati.",
+    title: "Jauhkan bahan mudah terbakar dari area burner",
+    body: "Pastikan kain, kertas pola, plastik, maupun selang gas cadangan tidak berada di bawah rangka atau dekat dengan dua tungku burner di bagian bawah alat.",
   },
   {
-    title: "Jauhkan bahan mudah terbakar dari burner",
-    body: "Kain, kertas, dan tabung gas tidak boleh berada di bawah atau dekat jalur api.",
+    title: "Jangan tinggalkan alat tanpa pengawasan saat burner menyala",
+    body: "Tetap berada di area kerja selama proses pre-heating maupun steaming berlangsung hingga sesi selesai atau dijeda dengan aman.",
   },
   {
-    title: "Berhenti jika tercium bau gas",
-    body: "Tutup katup gas, jangan menyalakan api atau sakelar, lalu buka ventilasi ruangan.",
+    title: "Gunakan sarung tangan tahan panas saat membuka tutup chamber",
+    body: "Saat notifikasi pembalikan gulungan berbunyi atau sesi selesai, buka penutup secara perlahan dari arah berlawanan dengan wajah karena uap panas dan pipa tetap bertemperatur tinggi.",
   },
   {
-    title: "Jaga panel listrik tetap kering",
-    body: "Bersihkan panel dengan kain kering dan jauhkan kabel serta stopkontak dari percikan air. APAR hanya untuk api kecil dan bila terlatih.",
+    title: "Hentikan operasi jika tercium bau gas atau tekanan tidak wajar",
+    body: "Periksa pembacaan pressure gauge (rentang kerja normal 0–60 mbar). Jika tercium bau gas LPG, segera tutup katup tabung gas manual, jangan menyalakan sakelar listrik apa pun, dan buka ventilasi ruangan.",
+  },
+  {
+    title: "Jaga kotak panel kontrol dan adaptor tetap kering",
+    body: "Hindari cipratan air langsung ke kotak panel di sisi kanan alat maupun ke stopkontak adaptor 24 VDC.",
   },
 ];
 
 export const emergencySteps: GuideStep[] = [
   {
-    title: "Hentikan proses",
-    body: "Tekan Stop/Reset di dashboard. Bila tidak merespons, hentikan dari panel alat.",
+    title: "Tekan tombol STOP fisik atau cabut adaptor 24V",
+    body: "Jangan menunggu respons dari layar web. Menekan tombol fisik STOP atau mencabut kabel adaptor 24 VDC akan langsung memutus arus ke relay 12V sehingga motorized ball valve menutup jalur gas utama secara otomatis.",
   },
   {
-    title: "Tutup gas",
-    body: "Tutup katup manual di tabung atau regulator.",
+    title: "Tutup katup manual tabung LPG",
+    body: "Putar katup pengaman pada regulator tabung gas LPG ke posisi tertutup penuh sebagai pengamanan ganda.",
   },
   {
-    title: "Menjauh dari uap",
-    body: "Jangan buka penutup. Jauhkan orang dari sisi bukaan sampai uap mereda.",
+    title: "Menjauh dari uap dan api",
+    body: "Jangan membuka penutup chamber secara paksa saat suhu masih tinggi dan jauhkan orang di sekitar area kerja hingga uap mereda.",
   },
   {
-    title: "Evakuasi bila perlu",
-    body: "Ada api, asap, atau bau gas yang kuat? Tinggalkan area dan hubungi petugas.",
+    title: "Amankan area dan hubungi petugas",
+    body: "Jika api membesar atau kebocoran gas terus berlangsung, segera tinggalkan ruangan dan hubungi pihak berwenang.",
   },
 ];
 
@@ -139,43 +149,88 @@ export const networkRecoverySteps: GuideStep[] = [
   },
 ];
 
+export const operationSyncRules: GuideStep[] = [
+  {
+    title: "Kunci Sesi Tunggal (First-Trigger Lock)",
+    body: "Sesi hanya dapat dimulai dari salah satu antarmuka (Panel Fisik atau Web Dashboard) saat status alat READY. Begitu tombol Mulai / START ditekan dari salah satu sisi, input parameter di kedua sisi otomatis terkunci hingga sesi selesai atau dihentikan.",
+  },
+  {
+    title: "Prioritas Kendali Fisik (Local Hardware Override)",
+    body: "Tombol fisik pada panel kontrol selalu memiliki prioritas tertinggi dibandingkan perintah web. Jika tombol fisik STOP / RESET ditekan atau adaptor 24 VDC dicabut, proses langsung berhenti seketika dan status pada web dashboard otomatis mengikuti kondisi alat.",
+  },
+  {
+    title: "Konfirmasi Jarak Dekat untuk Lanjut (Safe Resume)",
+    body: "Saat jeda pembalikan gulungan, operator disarankan menekan tombol RESUME langsung dari panel fisik setelah memastikan tutup chamber sudah tertutup rapat guna mencegah pemanasan menyala kembali saat operator masih berada di dekat uap panas.",
+  },
+];
+
 export const operationSteps: GuideStep[] = [
   {
-    title: "Periksa sebelum mulai",
-    bullets: [
-      "Air cukup — periksa levelnya secara visual. Dashboard tidak menampilkan level air.",
-      "Gas dan ventilasi — katup terbuka, selang tidak bocor, dan ruangan berventilasi.",
-      "Alat terhubung — badge Terhubung tampil di dashboard.",
+    title: "Persiapan fisik dan pemeriksaan pra-operasi",
+    body: "Pastikan seluruh kesiapan fisik alat terpenuhi sebelum menyalakan sesi.",
+    points: [
+      {
+        label: "Air kukusan",
+        detail:
+          "Isi air bersih ke dalam chamber secukupnya dan periksa ketinggiannya secara visual.",
+      },
+      {
+        label: "Bahan ecoprint",
+        detail:
+          "Susun gulungan kain atau kulit di atas rak kukusan, lalu tutup rapat penutup chamber.",
+      },
+      {
+        label: "Gas dan kelistrikan",
+        detail:
+          "Buka katup manual tabung LPG, pastikan jarum pressure gauge stabil, lalu colokkan adaptor 24 VDC hingga layar LCD panel menampilkan status READY dan web menampilkan indikator ESP32 Terhubung.",
+      },
     ],
   },
   {
-    title: "Pilih bahan",
-    body: "Kain otomatis menargetkan 100°C, kulit 60°C. Target tidak diisi manual.",
+    title: "Atur parameter sesi (Pilih salah satu: Web atau Panel Fisik)",
+    body: "Setelah salah satu tombol Mulai / START ditekan, input pada antarmuka lainnya otomatis terkunci ke mode pemantauan hingga sesi berakhir.",
+    points: [
+      {
+        label: "Opsi A — Melalui Web Dashboard (Disarankan jika Wi-Fi aktif)",
+        detail:
+          "Pilih jenis bahan (Kain otomatis menargetkan 100°C atau Kulit 60°C), tentukan Durasi pengukusan (30–240 menit), lalu klik Mulai dan konfirmasi dialog.",
+      },
+      {
+        label:
+          "Opsi B — Melalui Panel Kontrol Fisik (Tetap berjalan tanpa Wi-Fi)",
+        detail:
+          "Masukkan nilai target suhu, total waktu pengukusan, dan interval pembalikan gulungan menggunakan keypad 4x4 sesuai panduan di layar LCD, lalu tekan tombol fisik START.",
+      },
+    ],
   },
   {
-    title: "Atur durasi",
-    body: "Isi 30–240 menit dengan langkah 5 menit. Setelah sesi berjalan, durasi tidak bisa diubah.",
-  },
-  {
-    title: "Tekan Mulai",
-    body: "Periksa bahan, target, dan durasi pada dialog konfirmasi, lalu pilih Lanjut Mulai.",
-  },
-  {
-    title: "Pantik api",
-    body: "Kedua burner harus menyala dalam 10 detik. Bila gagal, alat mengunci diri (LOCKOUT) dan gas ditutup.",
+    title: "Pemeriksaan keselamatan otomatis dan penyalaan burner",
+    body: "Sistem memeriksa kesiapan kedua sensor suhu PT100, sensor api, dan aktuator, lalu membuka motorized ball valve serta memantik api pada kedua tungku burner. Jika api gagal menyala dalam 10 detik, sistem otomatis menutup katup gas dan membunyikan alarm peringatan.",
     note: "Maks. 10 detik",
   },
   {
-    title: "Pantau suhu",
-    body: "Suhu aktual harus mengejar target dan stabil dalam ±2°C. Selama berada di zona ini, timer pengukusan berjalan.",
-    bullets: [
-      "Jeda — menutup gas dan menghentikan hitungan.",
-      "Lanjut — meneruskan sesi dari sisa waktu; hanya aktif saat alat terhubung.",
+    title: "Fase pemanasan awal (Pre-heating) dan kestabilan suhu (Steaming)",
+    body: "Motor stepper NEMA 17 memutar needle valve secara otomatis untuk memperbesar api hingga mencapai suhu target, lalu mengecilkannya secara presisi guna menjaga suhu tetap stabil di zona target (±2°C). Hitung mundur waktu pengukusan berjalan otomatis setelah suhu target tercapai.",
+  },
+  {
+    title: "Jeda pembalikan gulungan (Balik Gulungan)",
+    body: "Ketika waktu hitung mundur mencapai interval pembalikan gulungan, alarm suara panel dan notifikasi web akan aktif dengan status Jeda / Pause.",
+    points: [
+      {
+        label: "Pembalikan gulungan",
+        detail:
+          "Pakai sarung tangan tahan panas, buka tutup chamber perlahan, balik posisi gulungan kain atau kulit agar penyerapan pigmen merata, lalu tutup kembali chamber dengan rapat.",
+      },
+      {
+        label: "Lanjutkan sesi",
+        detail:
+          "Tekan tombol fisik RESUME pada panel alat (atau tombol Lanjut di dashboard jika alat terhubung) untuk melanjutkan sisa waktu pengukusan.",
+      },
     ],
   },
   {
-    title: "Selesaikan sesi",
-    body: "Sesi selesai saat timer habis, atau tekan Stop/Reset untuk mengakhiri lebih awal dan kembali ke status Siap.",
+    title: "Penyelesaian sesi dan pencatatan riwayat",
+    body: "Saat sisa waktu mencapai 00:00:00 (atau jika tombol Stop / Reset ditekan lebih awal), motorized ball valve dan needle valve langsung menutup aliran gas, pemanas mati, dan notifikasi 'Steaming Complete' berbunyi. Seluruh data sesi otomatis tersimpan pada tab Riwayat di web dashboard.",
     note: "Tercatat di Riwayat",
   },
 ];
@@ -251,42 +306,33 @@ export const stopConditions = [
 
 export const maintenanceSteps: GuideStep[] = [
   {
-    title: "Setiap sesi",
-    bullets: [
-      "Buang kondensat dan keringkan area sekitar alat.",
-      "Bersihkan tumpahan sebelum meninggalkan alat.",
-      "Pastikan status kembali Siap.",
-    ],
+    title: "Bersihkan probe sensor suhu PT100",
+    body: "Setelah chamber mendingin, lap kedua ujung batang sensor PT100 di dalam ruang kukusan menggunakan kain bersih yang lembut untuk menghilangkan sisa getah daun, zat mordan, atau kerak air agar pembacaan suhu tidak melambat.",
+    note: "Setiap selesai sesi",
   },
   {
-    title: "Harian",
-    bullets: [
-      "Periksa air bersih dan cukup.",
-      "Periksa selang, regulator, dan bau gas.",
-      "Ventilasi terbuka; burner bersih; panel dan kabel kering.",
-      "Badge menunjukkan Terhubung.",
-    ],
+    title: "Kuras dan keringkan ruang kukusan (Chamber)",
+    body: "Buang sisa air rebusan daun dari dasar chamber setelah dingin dan biarkan penutup terbuka beberapa saat agar bagian dalam kering serta tidak memicu korosi pada dinding maupun dudukan sensor.",
+    note: "Setiap selesai sesi",
   },
   {
-    title: "Mingguan",
-    bullets: [
-      "Bersihkan penutup dan ruang uap sesuai SOP.",
-      "Periksa kabel dan konektor sensor (PT100).",
-      "Uji Stop/Reset dari panel alat.",
-    ],
+    title: "Periksa kebersihan tungku burner dan jarum pemantik",
+    body: "Pastikan lubang api pada kedua tungku burner tidak tersumbat kotoran atau tetesan air, serta bersihkan ujung busi jarum pemantik dan lensa flame sensor dari jelaga agar api selalu terdeteksi cepat saat penyalaan.",
+    note: "Mingguan",
   },
   {
-    title: "Bulanan",
-    bullets: [
-      "Bersihkan endapan air mengikuti kualitas air setempat.",
-      "Periksa jalur gas dan grounding oleh teknisi.",
-    ],
+    title: "Cek sambungan perpipaan gas dan pembacaan pressure gauge",
+    body: "Periksa selang LPG, pipa tembaga, dan seluruh sambungan fitting kuningan menggunakan air sabun untuk memastikan tidak ada gelembung kebocoran halus, serta pastikan jarum pressure gauge kembali ke angka 0 saat katup gas ditutup.",
+    note: "Mingguan",
   },
   {
-    title: "Oleh teknisi",
-    bullets: [
-      "Kalibrasi sensor suhu (PT100) dengan alat pembanding.",
-      "Update firmware hanya saat alat idle; jangan putus daya selama update, dan catat versi serta tanggalnya.",
-    ],
+    title: "Periksa kekencangan flexible shaft coupling dan katup jarum",
+    body: "Pastikan baut pengunci pada flexible shaft coupling yang menghubungkan motor stepper NEMA 17 dengan tuas needle valve tidak longgar akibat getaran, sehingga putaran pengatur besar kecilnya api tetap presisi tanpa selip.",
+    note: "Bulanan",
+  },
+  {
+    title: "Bersihkan kotak panel kontrol dan cek kabel adaptor 24V",
+    body: "Dalam kondisi adaptor 24 VDC tercabut dari stopkontak, bersihkan debu di sekitar layar LCD, keypad 4x4, dan ventilasi kotak panel dengan kuas kering. Periksa kondisi isolasi kabel adaptor serta kabel sensor yang mengarah ke chamber agar tidak ada bagian yang terkelupas atau terjepit rangka.",
+    note: "Bulanan",
   },
 ];

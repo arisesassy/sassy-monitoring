@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OriginButton } from "../ui/origin-button";
 
 export function GuideHeader() {
   return (
@@ -25,19 +26,12 @@ export function GuideHeader() {
           aria-label="Navigasi panduan"
           className="flex shrink-0 items-center gap-1.5"
         >
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center rounded-full px-4 text-xs font-medium text-[#536431] transition-colors hover:bg-[#E8ECDD] active:bg-[#DCE0D4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6E8143] sm:text-sm"
-          >
+          <OriginButton href="/" variant="secondary" className="h-9 px-4">
             Beranda
-          </Link>
-          <Link
-            href="/login"
-            className="inline-flex min-h-11 items-center rounded-full border border-[#536431] bg-[#536431] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#2B3920] hover:border-[#2B3920] active:bg-[#20291B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6E8143] sm:text-sm"
-          >
-            <span className="hidden sm:inline">Masuk admin</span>
-            <span className="sm:hidden">Masuk</span>
-          </Link>
+          </OriginButton>
+          <OriginButton href="/login" variant="primary" className="h-9 px-4">
+            Masuk Admin
+          </OriginButton>
         </nav>
       </div>
     </header>
