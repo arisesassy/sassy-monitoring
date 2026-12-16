@@ -31,7 +31,8 @@ export function CinematicHero() {
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches)
+      return;
 
     let cancelled = false;
     let revert: (() => void) | undefined;
@@ -56,59 +57,174 @@ export function CinematicHero() {
         const device = "[data-hero-device]";
         const stage = "[data-hero-stage]";
         const leaves = ".hero-leaf";
-        const anchor = sectionRef.current!.querySelector<HTMLElement>("#device")!;
+        const anchor =
+          sectionRef.current!.querySelector<HTMLElement>("#device")!;
 
         gsap.set(detail, { y: 18 });
         gsap.set(scene, { y: () => window.innerHeight * 1.15 });
         gsap.set(stage, { scaleX: 0.92, scaleY: 0.82, borderRadius: 32 });
         // ponytail: perspective pada foto 2D; sisi alat baru memerlukan model GLB.
-        gsap.set(device, { y: 90, z: -180, rotationX: 12, rotationY: -10, scale: 0.82, opacity: 0 });
-        gsap.set(badges, { y: 24, rotation: (index: number) => index % 2 ? 4 : -4, scale: 0.9, autoAlpha: 0 });
+        gsap.set(device, {
+          y: 90,
+          z: -180,
+          rotationX: 12,
+          rotationY: -10,
+          scale: 0.82,
+          opacity: 0,
+        });
+        gsap.set(badges, {
+          y: 24,
+          rotation: (index: number) => (index % 2 ? 4 : -4),
+          scale: 0.9,
+          autoAlpha: 0,
+        });
 
         const intro = gsap.timeline({ delay: 0.2 });
         intro
-          .to("[data-hero-accent]", { clipPath: "inset(0 0% 0 0)", duration: 1.05, ease: "power4.inOut" })
-          .to(detail, { opacity: 1, y: 0, duration: 0.75, stagger: 0.12, ease: "power3.out" }, "-=0.8");
+          .to("[data-hero-accent]", {
+            clipPath: "inset(0 0% 0 0)",
+            duration: 1.05,
+            ease: "power4.inOut",
+          })
+          .to(
+            detail,
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.75,
+              stagger: 0.12,
+              ease: "power3.out",
+            },
+            "-=0.8",
+          );
 
         // Timeline scroll: teks keluar, alat masuk, badge menyusul, lalu semuanya memudar.
         const scroll = gsap.timeline({
           scrollTrigger: {
             trigger: sectionRef.current,
             start: "top top",
-            end: () => `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 2 : 3.6))}`,
+            end: () =>
+              `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 2 : 3.6))}`,
             pin: true,
             scrub: 0.8,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onRefresh: (trigger) => {
-              anchor.dataset.scrollPosition = String(trigger.start + (trigger.end - trigger.start) * 0.55);
+              anchor.dataset.scrollPosition = String(
+                trigger.start + (trigger.end - trigger.start) * 0.55,
+              );
             },
           },
         });
 
         scroll
-          .to(copy, { scale: 1.06, filter: "blur(16px)", duration: 0.2, ease: "power1.inOut" }, 0)
-          .to(cue, { opacity: 0, y: 10, duration: 0.12, ease: "power2.in" }, 0.02)
+          .to(
+            copy,
+            {
+              scale: 1.06,
+              filter: "blur(16px)",
+              duration: 0.2,
+              ease: "power1.inOut",
+            },
+            0,
+          )
+          .to(
+            cue,
+            { opacity: 0, y: 10, duration: 0.12, ease: "power2.in" },
+            0.02,
+          )
           // Daun milik layar pertama saja: hilang sebelum stage meluas, jadi tak pernah terpotong tepi section.
           .to(leaves, { autoAlpha: 0, duration: 0.16, ease: "none" }, 0.06)
           .to(scene, { y: 0, duration: 0.22, ease: "power2.inOut" }, 0)
-          .to(stage, { scaleX: 1, scaleY: 1, borderRadius: 0, duration: 0.12, ease: "power2.inOut" }, 0.22)
+          .to(
+            stage,
+            {
+              scaleX: 1,
+              scaleY: 1,
+              borderRadius: 0,
+              duration: 0.12,
+              ease: "power2.inOut",
+            },
+            0.22,
+          )
           // Ganti teks hanya ketika wrapper memenuhi viewport; set bersifat reversible.
           .set(copy, { visibility: "hidden" }, 0.34)
           .set(outro, { visibility: "visible" }, 0.34)
-          .to(device, { opacity: 1, y: 0, z: 0, rotationX: 0, rotationY: -2, scale: 1, duration: 0.16, ease: "power3.out" }, 0.3)
-          .to(badges, { autoAlpha: 1, y: 0, rotation: 0, scale: 1, duration: 0.08, stagger: 0.02, ease: "power2.out" }, 0.45)
-          .to([device, badges], { autoAlpha: 0, scale: 0.88, y: -24, duration: 0.12, ease: "power2.in" }, 0.66)
-          .to(stage, { scaleX: 0.92, scaleY: 0.82, borderRadius: 32, duration: 0.1, ease: "power2.inOut" }, 0.78)
-          .to(scene, { y: () => -window.innerHeight * 1.15, duration: 0.12, ease: "power2.inOut" }, 0.88);
-        if (location.hash === "#device") window.scrollTo(0, Number(anchor.dataset.scrollPosition));
+          .to(
+            device,
+            {
+              opacity: 1,
+              y: 0,
+              z: 0,
+              rotationX: 0,
+              rotationY: -2,
+              scale: 1,
+              duration: 0.16,
+              ease: "power3.out",
+            },
+            0.3,
+          )
+          .to(
+            badges,
+            {
+              autoAlpha: 1,
+              y: 0,
+              rotation: 0,
+              scale: 1,
+              duration: 0.08,
+              stagger: 0.02,
+              ease: "power2.out",
+            },
+            0.45,
+          )
+          .to(
+            [device, badges],
+            {
+              autoAlpha: 0,
+              scale: 0.88,
+              y: -24,
+              duration: 0.12,
+              ease: "power2.in",
+            },
+            0.66,
+          )
+          .to(
+            stage,
+            {
+              scaleX: 0.92,
+              scaleY: 0.82,
+              borderRadius: 32,
+              duration: 0.1,
+              ease: "power2.inOut",
+            },
+            0.78,
+          )
+          .to(
+            scene,
+            {
+              y: () => -window.innerHeight * 1.15,
+              duration: 0.12,
+              ease: "power2.inOut",
+            },
+            0.88,
+          );
+        if (location.hash === "#device")
+          window.scrollTo(0, Number(anchor.dataset.scrollPosition));
 
         // Parallax pointer halus untuk dua glass badge; berhenti saat pointer kasar.
         const stageEl = sectionRef.current!.querySelector<HTMLElement>(stage)!;
-        const movers = gsap.utils.toArray<HTMLElement>("[data-parallax]").map((element) => ({
-          x: gsap.quickTo(element, "x", { duration: 0.7, ease: "power3.out" }),
-          y: gsap.quickTo(element, "y", { duration: 0.7, ease: "power3.out" }),
-        }));
+        const movers = gsap.utils
+          .toArray<HTMLElement>("[data-parallax]")
+          .map((element) => ({
+            x: gsap.quickTo(element, "x", {
+              duration: 0.7,
+              ease: "power3.out",
+            }),
+            y: gsap.quickTo(element, "y", {
+              duration: 0.7,
+              ease: "power3.out",
+            }),
+          }));
         const onPointerMove = (event: PointerEvent) => {
           if (event.pointerType !== "mouse") return;
           const dx = (event.clientX / window.innerWidth) * 2 - 1;
@@ -120,7 +236,9 @@ export function CinematicHero() {
             mover.y(dy * 4);
           }
         };
-        window.addEventListener("pointermove", onPointerMove, { passive: true });
+        window.addEventListener("pointermove", onPointerMove, {
+          passive: true,
+        });
 
         return () => {
           delete anchor.dataset.scrollPosition;
@@ -165,23 +283,40 @@ export function CinematicHero() {
       </noscript>
 
       <header className="relative z-10 mx-auto flex h-[72px] w-full max-w-[1304px] shrink-0 items-center justify-between border-b border-[#DCE0D4]">
-        <Link href="/" className="text-lg font-extrabold tracking-[-0.05em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6E8143]">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center text-lg font-extrabold tracking-[-0.05em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6E8143]"
+        >
           SASSY<span className="text-[#6E8143]">.</span>
         </Link>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <Link
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <OriginButton
             href="/guide"
-            className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-[#3B472D] transition-colors hover:bg-[#E8ECDD] hover:text-[#2B3024] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6E8143]"
+            variant="secondary"
+            className="h-11 px-4 sm:h-9"
           >
             Panduan
-          </Link>
-          <OriginButton href="/login" variant="secondary" className="h-9 px-4">Masuk Admin</OriginButton>
+          </OriginButton>
+
+          <OriginButton
+            href="/login"
+            variant="primary"
+            className="h-11 px-4 sm:h-9"
+          >
+            Masuk Admin
+          </OriginButton>
         </div>
       </header>
 
-      <div data-hero-copy className="relative z-10 mx-auto flex w-full max-w-[1304px] flex-1 flex-col justify-center py-10 md:pb-20">
+      <div
+        data-hero-copy
+        className="relative z-10 mx-auto flex w-full max-w-[1304px] flex-1 flex-col justify-center py-10 md:pb-20"
+      >
         <div className="max-w-[1200px]">
-          <h1 data-hero-intro="title" className="text-[clamp(3.2rem,8.5vw,8rem)] font-semibold leading-[1.02] tracking-[-0.06em]">
+          <h1
+            data-hero-intro="title"
+            className="text-[clamp(3.2rem,8.5vw,8rem)] font-semibold leading-[1.02] tracking-[-0.06em]"
+          >
             Pengukusan kain dan kulit, lebih{" "}
             <span
               data-hero-accent
@@ -190,7 +325,10 @@ export function CinematicHero() {
               terukur.
             </span>
           </h1>
-          <p data-hero-intro="detail" className="mt-5 max-w-[540px] text-base leading-relaxed text-[#4F5949] sm:text-lg">
+          <p
+            data-hero-intro="detail"
+            className="mt-5 max-w-[540px] text-base leading-relaxed text-[#4F5949] sm:text-lg"
+          >
             SASSY memantau suhu dan pembakaran saat mengukus kain dan kulit.
           </p>
           <div data-hero-intro="detail" className="mt-7">
@@ -204,7 +342,10 @@ export function CinematicHero() {
         className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
       >
         <div data-hero-stage className="hero-stage absolute inset-0" />
-        <div id="device" className="relative mx-auto w-[90%] max-w-[1400px] [perspective:1200px]">
+        <div
+          id="device"
+          className="relative mx-auto w-[90%] max-w-[1400px] [perspective:1200px]"
+        >
           <div data-hero-device className="relative aspect-[2.15/1] w-full">
             <Image
               src="/images/home-hero-device.webp"
@@ -223,9 +364,15 @@ export function CinematicHero() {
                 <div key={spec.id} data-hero-badge className={spec.position}>
                   <div data-parallax>
                     <div className={specStyle}>
-                      <Icon aria-hidden="true" strokeWidth={1.8} className="mt-0.5 size-4 shrink-0 text-[#617438] md:size-5" />
+                      <Icon
+                        aria-hidden="true"
+                        strokeWidth={1.8}
+                        className="mt-0.5 size-4 shrink-0 text-[#617438] md:size-5"
+                      />
                       <div>
-                        <p className="text-xs font-semibold leading-snug md:text-sm">{spec.label}</p>
+                        <p className="text-xs font-semibold leading-snug md:text-sm">
+                          {spec.label}
+                        </p>
                         <p className="mt-0.5 text-[10px] font-medium leading-snug text-[#4F5949] md:text-[11px]">
                           {spec.detail}
                         </p>
@@ -253,16 +400,22 @@ export function CinematicHero() {
         data-hero-outro
         className="pointer-events-none invisible absolute inset-0 z-10"
       >
-        <div data-hero-outro-copy className="flex h-full items-center justify-center px-5 sm:px-8">
+        <div
+          data-hero-outro-copy
+          className="flex h-full items-center justify-center px-5 sm:px-8"
+        >
           <div className="max-w-[1100px] text-center">
             <h2 className="text-[clamp(3rem,7.5vw,7rem)] font-semibold leading-[1.04] tracking-[-0.05em]">
               Saatnya melihat <span className="text-[#6E8143]">prosesnya.</span>
             </h2>
             <p className="mx-auto mt-4 max-w-[46ch] text-sm leading-relaxed text-[#4F5949] md:text-base">
-              Kenali cara SASSY membaca suhu dan pembakaran, lalu mengirimnya ke dashboard admin.
+              Kenali cara SASSY membaca suhu dan pembakaran, lalu mengirimnya ke
+              dashboard admin.
             </p>
             <div className="mt-6 flex justify-center">
-              <OriginButton href="#about" className="pointer-events-auto">Kenali SASSY</OriginButton>
+              <OriginButton href="#about" className="pointer-events-auto">
+                Kenali SASSY
+              </OriginButton>
             </div>
           </div>
         </div>

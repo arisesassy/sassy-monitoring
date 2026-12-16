@@ -4,14 +4,14 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import type { Session } from "@supabase/supabase-js";
+import { OriginButton } from "@/components/ui/origin-button";
 
 function getSafeRedirectTarget() {
   if (typeof window === "undefined") return "/dashboard";
 
   const redirectTo = new URLSearchParams(window.location.search).get(
-    "redirectTo"
+    "redirectTo",
   );
 
   // Hanya izinkan path absolut di origin yang sama. Backslash dan karakter
@@ -147,7 +147,7 @@ export default function LoginPage() {
       setError(
         authError.message === "Invalid login credentials"
           ? "Email atau kata sandi salah."
-          : authError.message
+          : authError.message,
       );
       return;
     }
@@ -165,7 +165,13 @@ export default function LoginPage() {
   }
 
   return (
-    <main className={isCheckingSession ? "min-h-[100dvh] overflow-hidden bg-[#FAFAF7] text-[#2B3024]" : "min-h-[100dvh] bg-[#FAFAF7] text-[#2B3024]"}>
+    <main
+      className={
+        isCheckingSession
+          ? "min-h-[100dvh] overflow-hidden bg-[#FAFAF7] text-[#2B3024]"
+          : "min-h-[100dvh] bg-[#FAFAF7] text-[#2B3024]"
+      }
+    >
       <div
         className="mx-auto grid min-h-[100dvh] max-w-[1600px] grid-cols-1 lg:grid-cols-2"
         inert={isCheckingSession || undefined}
@@ -173,14 +179,17 @@ export default function LoginPage() {
       >
         <section className="flex min-w-0 flex-col px-6 py-8 sm:px-12 lg:px-16 lg:py-10">
           <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <p className="text-sm font-semibold tracking-tight">SASSY Monitoring</p>
-            <Link
-              href="/"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-xs font-medium text-[#536431] transition-colors hover:bg-[#E8ECDD] active:bg-[#DCE0D4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6E8143]"
-            >
-              <ArrowLeft aria-hidden="true" className="size-4" />
-              Kembali ke beranda
-            </Link>
+            <p className="text-sm font-semibold tracking-tight">
+              SASSY Monitoring
+            </p>
+
+            <OriginButton href="/" variant="secondary" className="h-11 px-4 sm:h-9">
+              <span className="inline-flex items-center gap-2">
+                <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
+                <span className="hidden sm:inline">Kembali ke beranda</span>
+                <span className="sm:hidden">Beranda</span>
+              </span>
+            </OriginButton>
           </header>
 
           <div className="mx-auto my-auto w-full max-w-[360px] py-16">
@@ -202,7 +211,11 @@ export default function LoginPage() {
               </div>
             )}
 
-            <form className="space-y-5" onSubmit={handleSubmit} aria-busy={isLoading}>
+            <form
+              className="space-y-5"
+              onSubmit={handleSubmit}
+              aria-busy={isLoading}
+            >
               <div className="space-y-2">
                 <label
                   htmlFor="admin-email"
@@ -247,7 +260,9 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword((current) => !current)}
                     aria-label={
-                      showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+                      showPassword
+                        ? "Sembunyikan kata sandi"
+                        : "Tampilkan kata sandi"
                     }
                     aria-pressed={showPassword}
                     className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-xl text-[#626A57] hover:text-[#2B3024] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#6E8143]"
@@ -259,7 +274,10 @@ export default function LoginPage() {
                     )}
                   </button>
                 </div>
-                <p id="password-help" className="pt-1 text-xs leading-5 text-[#626A57]">
+                <p
+                  id="password-help"
+                  className="pt-1 text-xs leading-5 text-[#626A57]"
+                >
                   Lupa kata sandi? Hubungi pengelola akun.
                 </p>
               </div>
@@ -267,7 +285,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full cursor-pointer whitespace-nowrap rounded-xl bg-[#5E7036] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#4F602D] active:bg-[#43522A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6E8143] disabled:cursor-wait disabled:bg-[#5E7036]"
+                className="inline-flex h-11 w-full items-center justify-center rounded-full border border-[#536431] bg-[#536431] px-6 text-sm font-medium text-white transition-colors hover:bg-[#2B3920] active:bg-[#20291B] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#536431] disabled:cursor-wait disabled:bg-[#536431]"
               >
                 {isLoading ? "Memverifikasi…" : "Masuk"}
               </button>
@@ -298,7 +316,8 @@ export default function LoginPage() {
                 Sistem Pengukusan Presisi
               </p>
               <p className="mt-1 max-w-sm text-xs leading-relaxed text-white/80">
-                Otomasi suhu dan kontrol pembakaran untuk pengolahan kain dan kulit.
+                Otomasi suhu dan kontrol pembakaran untuk pengolahan kain dan
+                kulit.
               </p>
             </div>
           </div>
@@ -312,7 +331,9 @@ export default function LoginPage() {
         >
           <div className="flex flex-col items-center gap-3">
             <span className="h-8 w-8 rounded-full border-[3px] border-[#6E8143]/30 border-t-[#6E8143] animate-spin" />
-            <p className="text-sm font-medium text-[#5E7036]">Memeriksa sesi…</p>
+            <p className="text-sm font-medium text-[#5E7036]">
+              Memeriksa sesi…
+            </p>
           </div>
         </div>
       )}
