@@ -35,8 +35,8 @@ export function GuideOperation() {
         tone="warn"
         className="mt-6"
       >
-        Proses pengukusan dan pengaman gas tetap berjalan di panel alat.
-        Dashboard tidak dapat mengirim perintah sampai ESP32 Terhubung lagi.
+        Proses pengukusan dan pengaman gas tetap berjalan di panel alat;
+        dashboard tidak dapat mengirim perintah sampai ESP32 Terhubung lagi.
       </GuideNote>
     </GuideSectionShell>
   );
