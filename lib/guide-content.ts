@@ -22,8 +22,7 @@ export const guideSections = [
     number: "03",
     label: "Pengoperasian",
     title: "Jalankan satu sesi pengukusan",
-    intro:
-      "Ikuti urutan langkah berikut setiap kali memulai produksi. Pilih salah satu metode pengaturan (melalui Web Dashboard atau Panel Kontrol Fisik) agar perintah tidak berbenturan.",
+    intro: "Lima langkah untuk menjalankan satu sesi pengukusan.",
   },
   {
     id: "troubleshooting",
@@ -73,7 +72,7 @@ export const safetySteps: GuideStep[] = [
   },
   {
     title: "Gunakan sarung tangan tahan panas saat membuka tutup chamber",
-    body: "Saat notifikasi pembalikan gulungan berbunyi atau sesi selesai, buka penutup secara perlahan dari arah berlawanan dengan wajah karena uap panas dan pipa tetap bertemperatur tinggi.",
+    body: "Saat sesi selesai, buka penutup secara perlahan dari arah berlawanan dengan wajah karena uap panas dan pipa tetap bertemperatur tinggi.",
   },
   {
     title: "Hentikan operasi jika tercium bau gas atau tekanan tidak wajar",
@@ -149,25 +148,10 @@ export const networkRecoverySteps: GuideStep[] = [
   },
 ];
 
-export const operationSyncRules: GuideStep[] = [
-  {
-    title: "Kunci Sesi Tunggal (First-Trigger Lock)",
-    body: "Sesi hanya dapat dimulai dari salah satu antarmuka (Panel Fisik atau Web Dashboard) saat status alat READY. Begitu tombol Mulai / START ditekan dari salah satu sisi, input parameter di kedua sisi otomatis terkunci hingga sesi selesai atau dihentikan.",
-  },
-  {
-    title: "Prioritas Kendali Fisik (Local Hardware Override)",
-    body: "Tombol fisik pada panel kontrol selalu memiliki prioritas tertinggi dibandingkan perintah web. Jika tombol fisik STOP / RESET ditekan atau adaptor 24 VDC dicabut, proses langsung berhenti seketika dan status pada web dashboard otomatis mengikuti kondisi alat.",
-  },
-  {
-    title: "Konfirmasi Jarak Dekat untuk Lanjut (Safe Resume)",
-    body: "Saat jeda pembalikan gulungan, operator disarankan menekan tombol RESUME langsung dari panel fisik setelah memastikan tutup chamber sudah tertutup rapat guna mencegah pemanasan menyala kembali saat operator masih berada di dekat uap panas.",
-  },
-];
-
 export const operationSteps: GuideStep[] = [
   {
-    title: "Persiapan fisik dan pemeriksaan pra-operasi",
-    body: "Pastikan seluruh kesiapan fisik alat terpenuhi sebelum menyalakan sesi.",
+    title: "Siapkan alat",
+    body: "Pastikan kesiapan fisik berikut terpenuhi sebelum menyalakan sesi.",
     points: [
       {
         label: "Air kukusan",
@@ -182,55 +166,38 @@ export const operationSteps: GuideStep[] = [
       {
         label: "Gas dan kelistrikan",
         detail:
-          "Buka katup manual tabung LPG, pastikan jarum pressure gauge stabil, lalu colokkan adaptor 24 VDC hingga layar LCD panel menampilkan status READY dan web menampilkan indikator ESP32 Terhubung.",
+          "Buka katup manual tabung LPG dan pastikan jarum pressure gauge stabil. Colokkan adaptor 24 VDC sampai panel menampilkan READY; bila memakai dashboard, pastikan indikator ESP32 menunjukkan Terhubung.",
       },
     ],
   },
   {
-    title: "Atur parameter sesi (Pilih salah satu: Web atau Panel Fisik)",
-    body: "Setelah salah satu tombol Mulai / START ditekan, input pada antarmuka lainnya otomatis terkunci ke mode pemantauan hingga sesi berakhir.",
+    title: "Atur sesi, lalu tekan Mulai",
+    body: "Pilih satu cara saja: dashboard atau panel fisik. Setelah Mulai/START ditekan, cara lainnya hanya bisa memantau sampai sesi selesai.",
     points: [
       {
-        label: "Opsi A — Melalui Web Dashboard (Disarankan jika Wi-Fi aktif)",
+        label: "Lewat Web Dashboard",
         detail:
-          "Pilih jenis bahan (Kain otomatis menargetkan 100°C atau Kulit 60°C), tentukan Durasi pengukusan (30–240 menit), lalu klik Mulai dan konfirmasi dialog.",
+          "Pilih jenis bahan (Kain otomatis menargetkan 100°C atau Kulit 60°C), tentukan durasi pengukusan (30–240 menit), lalu klik Mulai dan konfirmasi dialog.",
       },
       {
-        label:
-          "Opsi B — Melalui Panel Kontrol Fisik (Tetap berjalan tanpa Wi-Fi)",
+        label: "Lewat Panel Kontrol Fisik",
         detail:
-          "Masukkan nilai target suhu, total waktu pengukusan, dan interval pembalikan gulungan menggunakan keypad 4x4 sesuai panduan di layar LCD, lalu tekan tombol fisik START.",
+          "Masukkan target suhu dan total waktu pengukusan menggunakan keypad 4x4 sesuai panduan di layar LCD, lalu tekan tombol fisik START.",
       },
     ],
   },
   {
-    title: "Pemeriksaan keselamatan otomatis dan penyalaan burner",
-    body: "Sistem memeriksa kesiapan kedua sensor suhu PT100, sensor api, dan aktuator, lalu membuka motorized ball valve serta memantik api pada kedua tungku burner. Jika api gagal menyala dalam 10 detik, sistem otomatis menutup katup gas dan membunyikan alarm peringatan.",
-    note: "Maks. 10 detik",
+    title: "Putar kedua knop kompor",
+    body: "Pemantik bekerja selama 25 detik setelah Mulai/START ditekan. Selama itu, putar tiap knop kompor sekitar 1/4 putaran sampai terdengar satu bunyi “klek”. Jika api pada tungku itu belum menyala, ulangi putaran seperempatnya selama pemantik masih bekerja. Begitu api menyala, putar knop sampai penuh, sekitar 180°. Tetap berada di dekat kompor selama proses ini — sekalipun Mulai ditekan dari dashboard. Jika dalam 25 detik api tetap tidak menyala, sistem menutup gas dan alarm berbunyi; periksa tabung, selang, dan ventilasi sebelum mencoba lagi.",
+    note: "Pemantik 25 detik",
   },
   {
-    title: "Fase pemanasan awal (Pre-heating) dan kestabilan suhu (Steaming)",
-    body: "Motor stepper NEMA 17 memutar needle valve secara otomatis untuk memperbesar api hingga mencapai suhu target, lalu mengecilkannya secara presisi guna menjaga suhu tetap stabil di zona target (±2°C). Hitung mundur waktu pengukusan berjalan otomatis setelah suhu target tercapai.",
+    title: "Pantau suhu sampai stabil",
+    body: "Api akan dibesarkan dan dikecilkan otomatis agar suhu mencapai target dan stabil dalam ±2°C. Hitung mundur pengukusan mulai berjalan setelah suhu stabil.",
   },
   {
-    title: "Jeda pembalikan gulungan (Balik Gulungan)",
-    body: "Ketika waktu hitung mundur mencapai interval pembalikan gulungan, alarm suara panel dan notifikasi web akan aktif dengan status Jeda / Pause.",
-    points: [
-      {
-        label: "Pembalikan gulungan",
-        detail:
-          "Pakai sarung tangan tahan panas, buka tutup chamber perlahan, balik posisi gulungan kain atau kulit agar penyerapan pigmen merata, lalu tutup kembali chamber dengan rapat.",
-      },
-      {
-        label: "Lanjutkan sesi",
-        detail:
-          "Tekan tombol fisik RESUME pada panel alat (atau tombol Lanjut di dashboard jika alat terhubung) untuk melanjutkan sisa waktu pengukusan.",
-      },
-    ],
-  },
-  {
-    title: "Penyelesaian sesi dan pencatatan riwayat",
-    body: "Saat sisa waktu mencapai 00:00:00 (atau jika tombol Stop / Reset ditekan lebih awal), motorized ball valve dan needle valve langsung menutup aliran gas, pemanas mati, dan notifikasi 'Steaming Complete' berbunyi. Seluruh data sesi otomatis tersimpan pada tab Riwayat di web dashboard.",
+    title: "Selesaikan sesi",
+    body: "Saat sisa waktu mencapai 00:00:00 atau Stop/Reset ditekan lebih awal, aliran gas menutup dan api mati. Notifikasi “Steaming Complete” berbunyi dan sesi tersimpan di Riwayat. Tombol fisik STOP di panel selalu bisa menghentikan sesi.",
     note: "Tercatat di Riwayat",
   },
 ];
@@ -261,9 +228,9 @@ export const troubleshootingItems: TroubleshootingItem[] = [
   },
   {
     symptom: "Api gagal menyala",
-    cause: "Gas tertutup atau habis, atau pemantik gagal.",
+    cause: "Gas tertutup atau habis, pemantik gagal, atau knop kompor belum dibuka dengan benar.",
     action:
-      "Alat masuk LOCKOUT dan gas ditutup. Periksa gas dan pemantik; lanjutkan hanya bila aman, jika tidak tekan Stop/Reset.",
+      "Alat masuk LOCKOUT dan gas ditutup. Selama pemantik bekerja (25 detik), putar tiap knop kompor sekitar 1/4 putaran sampai berbunyi “klek” — ulangi bila api belum menyala; setelah api menyala, putar knop sampai penuh (sekitar 180°). Bila tetap gagal, periksa gas dan ventilasi; lanjutkan hanya bila aman, jika tidak tekan Stop/Reset.",
   },
   {
     symptom: "Api padam saat proses",
