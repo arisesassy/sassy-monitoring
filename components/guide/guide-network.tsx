@@ -60,7 +60,7 @@ export function GuideNetwork() {
       </div>
 
       <GuideNote title="Wi-Fi 2.4 GHz" className="mt-6">
-        ESP32-S3 hanya bisa terhubung ke jaringan 2.4 GHz — bukan 5 GHz.
+        ESP32-S3 hanya bisa terhubung ke jaringan 2.4 GHz, bukan 5 GHz.
       </GuideNote>
 
       <div className="mt-10">

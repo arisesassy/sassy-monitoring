@@ -19,7 +19,7 @@ export function GuideHero() {
           </h1>
           <p className="mt-5 max-w-[54ch] text-base leading-[1.75] text-[#454E3E] sm:text-lg">
             Cara menyiapkan alat, menjalankan sesi pengukusan, dan mengatasi
-            masalah — ditulis untuk operator yang baru pertama memakai alat ini.
+            masalah. Ditulis untuk operator yang baru pertama memakai alat ini.
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -41,7 +41,7 @@ export function GuideHero() {
           className="guide-enter guide-enter-late mt-12"
         >
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#536431]">
-            Isi panduan — pilih bab untuk langsung menuju bagian
+            Isi panduan: pilih bab untuk langsung menuju bagian
           </p>
           <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
             {guideSections.map((section) => {

@@ -7,7 +7,7 @@ export function GuideChecklist({ items }: { items: readonly string[] }) {
   return (
     <ul className="max-w-[62ch] space-y-2.5">
       {items.map((bullet) => {
-        const splitAt = bullet.indexOf(" — ");
+        const splitAt = bullet.indexOf(": ");
         const lead = splitAt > 0 ? bullet.slice(0, splitAt) : null;
         const rest = lead ? bullet.slice(splitAt + 3) : bullet;
 
@@ -26,7 +26,7 @@ export function GuideChecklist({ items }: { items: readonly string[] }) {
             <span className="text-[15px] leading-[1.75] text-[#454E3E]">
               {lead && (
                 <strong className="font-semibold text-[#2B3024]">
-                  {lead} —{" "}
+                  {lead}:{" "}
                 </strong>
               )}
               {rest}

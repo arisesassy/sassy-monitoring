@@ -44,7 +44,7 @@ export function GuideNote({
           style.label
         )}
       >
-        {title} —
+        {title}:
       </p>
       <div className="text-sm font-medium leading-[1.75]">{children}</div>
     </div>

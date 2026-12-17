@@ -22,8 +22,8 @@ export function GuideSafety() {
       </div>
 
       <GuideNote title="Penting" tone="danger" className="mt-8">
-        Saat keadaan darurat — selalu utamakan panel fisik atau cabut kabel
-        adaptor 24V; katup gas utama (motorized ball valve) dirancang menutup
+        Saat keadaan darurat, selalu utamakan panel fisik atau cabut kabel
+        adaptor 24V. Katup gas utama (motorized ball valve) dirancang menutup
         otomatis begitu aliran listrik terputus.
       </GuideNote>
     </GuideSectionShell>
