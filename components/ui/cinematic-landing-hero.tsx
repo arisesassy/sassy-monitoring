@@ -29,6 +29,7 @@ const specStyle =
 
 export function CinematicHero() {
   const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches)
@@ -113,6 +114,15 @@ export function CinematicHero() {
               anchor.dataset.scrollPosition = String(
                 trigger.start + (trigger.end - trigger.start) * 0.55,
               );
+            },
+            onUpdate: (self) => {
+              const video = videoRef.current;
+              if (!video) return;
+              if (self.progress >= 0.78) {
+                if (video.paused) void video.play().catch(() => {});
+              } else if (!video.paused) {
+                video.pause();
+              }
             },
           },
         });
@@ -415,17 +425,36 @@ export function CinematicHero() {
 
       <div
         data-hero-outro
-        className="pointer-events-none invisible absolute inset-0 z-10"
+        className="pointer-events-none invisible absolute inset-0 z-10 overflow-hidden"
       >
+        <video
+          ref={(node) => {
+            videoRef.current = node;
+            if (node) node.muted = true;
+          }}
+          className="absolute inset-0 h-full w-full object-cover"
+          src="/sassy-video.webm"
+          poster="/images/home-hero.webp"
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/35 to-black/70"
+        />
         <div
           data-hero-outro-copy
-          className="flex h-full items-center justify-center px-5 sm:px-8"
+          className="relative z-10 flex h-full items-center justify-center px-5 sm:px-8"
         >
           <div className="max-w-[1100px] text-center">
-            <h2 className="text-[clamp(3rem,7.5vw,7rem)] font-semibold leading-[1.04] tracking-[-0.05em]">
-              Saatnya melihat <span className="text-[#6E8143]">prosesnya.</span>
+            <h2 className="text-[clamp(3rem,7.5vw,7rem)] font-semibold leading-[1.04] tracking-[-0.05em] text-white drop-shadow-lg">
+              Saatnya melihat <span className="text-[#B8CB92]">prosesnya.</span>
             </h2>
-            <p className="mx-auto mt-4 max-w-[46ch] text-sm leading-relaxed text-[#4F5949] md:text-base">
+            <p className="mx-auto mt-4 max-w-[46ch] text-sm leading-relaxed text-white/85 md:text-base">
               Kenali cara SASSY membaca suhu dan pembakaran, lalu mengirimnya ke
               dashboard admin.
             </p>
