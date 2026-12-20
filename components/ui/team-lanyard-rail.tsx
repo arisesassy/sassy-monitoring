@@ -434,6 +434,7 @@ export function TeamLanyardRail({
   const live = React.useRef({ active, flipped, size, geo, reduced, count, carouselIndex: 0, cyclic: false, activeControlled: false, flippedControlled: false });
   const callbacks = React.useRef({ onActiveChange, onFlippedChange });
   const stepRef = React.useRef<((now: number) => void) | null>(null);
+  const paintCache = React.useRef<string[]>([]);
 
   React.useLayoutEffect(() => {
     live.current = { ...live.current, active, flipped, size, geo, reduced, count, activeControlled: activeProp !== undefined, flippedControlled: flippedProp !== undefined };
@@ -492,6 +493,11 @@ export function TeamLanyardRail({
     const g = live.current.geo;
     const slot = slots.current[i];
     if (!slot) return;
+    const signature = [g.W, g.H, s.x[i], s.sw[i], s.st[i], s.lift[i], s.pop[i], s.beta[i], s.rz[i], s.ry[i]]
+      .map((value) => `${(value ?? 0).toFixed(2)}`)
+      .join("|");
+    if (paintCache.current[i] === signature) return;
+    paintCache.current[i] = signature;
     slot.style.transform = `translate3d(${((s.x[i] ?? 0) - g.W / 2).toFixed(2)}px,0,0)`;
     const sw = s.sw[i] ?? 0;
     const swing = swings.current[i];
@@ -536,8 +542,8 @@ export function TeamLanyardRail({
     const { width, carousel } = L.size;
     const dt = s.last ? Math.min(0.1, (now - s.last) / 1000) : 1 / 60;
     s.last = now;
-    // sub-steps of at most ~6 ms keep the springs accurate when frames arrive slowly (60 fps → 3)
-    const sub = Math.max(3, Math.ceil(dt / 0.006));
+    // sub-steps of at most ~6 ms keep the springs accurate when frames arrive slowly
+    const sub = Math.min(6, Math.max(1, Math.ceil(dt / 0.006)));
     const h = dt / sub;
     let busy = false;
     for (let k = 0; k < sub; k++) {
@@ -1094,8 +1100,8 @@ export function TeamLanyardRail({
                   <span ref={(node) => { cords.current[i] = node; }} className="absolute block w-[1.5px] bg-foreground/60" style={{ left: W / 2 - 0.75, top: reelTop + g.reel * 0.82, height: g.cordRest, transformOrigin: "50% 0" }} />
                 </span>
                 <span ref={(node) => { hangs.current[i] = node; }} data-hang className="absolute left-0 block" style={{ top: clipTop, width: W, height: cardOffset + g.H, transformOrigin: `${W / 2}px 0px` }}>
-                  <span aria-hidden="true" className="absolute left-0 block" style={{ top: cardOffset, width: W, height: g.H, filter: `blur(${Math.max(4, 8 * g.u).toFixed(1)}px)` }}>
-                    <span ref={(node) => { shadows.current[i] = node; }} data-shadow className="absolute inset-0 block rounded-[10px] bg-black/25 dark:bg-black/70" />
+                  <span aria-hidden="true" className="absolute left-0 block" style={{ top: cardOffset, width: W, height: g.H }}>
+                    <span ref={(node) => { shadows.current[i] = node; }} data-shadow className="absolute inset-0 block rounded-[10px]" style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.12) 55%, transparent 72%)" }} />
                   </span>
                   <button
                     ref={(node) => { buttons.current[i] = node; }}
