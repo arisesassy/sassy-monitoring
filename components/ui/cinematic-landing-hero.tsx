@@ -59,28 +59,22 @@ export function CinematicHero() {
         const leaves = ".hero-leaf";
         const anchor =
           sectionRef.current!.querySelector<HTMLElement>("#device")!;
-        const isMobile = window.innerWidth < 768;
 
         gsap.set(detail, { y: 18 });
         gsap.set(scene, { y: () => window.innerHeight * 1.15 });
-        gsap.set(stage, {
-          scaleX: 0.92,
-          scaleY: 0.82,
-          borderRadius: isMobile ? 24 : 32,
-        });
+        gsap.set(stage, { scaleX: 0.92, scaleY: 0.82, borderRadius: 32 });
         // ponytail: perspective pada foto 2D; sisi alat baru memerlukan model GLB.
         gsap.set(device, {
           y: 90,
-          z: isMobile ? 0 : -180,
+          z: -180,
           rotationX: 0,
           rotationY: 0,
-          scale: isMobile ? 0.9 : 0.82,
+          scale: 0.82,
           opacity: 0,
         });
         gsap.set(badges, {
           y: 24,
-          rotation: (index: number) =>
-            isMobile ? 0 : index % 2 ? 4 : -4,
+          rotation: (index: number) => (index % 2 ? 4 : -4),
           scale: 0.9,
           autoAlpha: 0,
         });
@@ -110,9 +104,9 @@ export function CinematicHero() {
             trigger: sectionRef.current,
             start: "top top",
             end: () =>
-              `+=${Math.round(window.innerHeight * (isMobile ? 1.6 : 3.6))}`,
+              `+=${Math.round(window.innerHeight * (window.innerWidth < 768 ? 2 : 3.6))}`,
             pin: true,
-            scrub: isMobile ? 0.3 : 0.8,
+            scrub: 0.8,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onRefresh: (trigger) => {
@@ -149,7 +143,7 @@ export function CinematicHero() {
             {
               scaleX: 1,
               scaleY: 1,
-              borderRadius: isMobile ? 24 : 0,
+              borderRadius: 0,
               duration: 0.12,
               ease: "power2.inOut",
             },
