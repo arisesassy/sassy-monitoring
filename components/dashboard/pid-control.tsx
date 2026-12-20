@@ -42,22 +42,59 @@ function CompareRow({
   newVal: PidRow;
 }) {
   return (
-    <div className="mb-3">
-      <p className="text-[11px] font-semibold text-[#767E69] mb-1">{label}</p>
-      <div className="grid grid-cols-3 gap-2 text-center">
-        {(["kp", "ki", "kd"] as const).map((key) => {
-          const changed = oldVal[key] !== newVal[key];
-          return (
-            <div key={key} className={`rounded-xl py-1.5 ${changed ? "bg-[#E8F0D8] ring-1 ring-[#6E8143]/30" : "bg-[#F0F2EA]"}`}>
-              <p className="text-[10px] text-[#767E69] font-medium uppercase">{key}</p>
-              <p className="text-[10px] text-[#9AA18F] line-through leading-none tabular-nums">{oldVal[key]}</p>
-              <p className={`text-sm font-bold leading-tight tabular-nums ${changed ? "text-[#4E5E30]" : "text-[#767E69]"}`}>
-                {newVal[key]}
-              </p>
-            </div>
-          );
-        })}
-      </div>
+    <div className="mb-4">
+      <p className="text-[11px] font-semibold text-[#767E69] mb-1.5">{label}</p>
+      <table className="w-full border-collapse text-sm">
+        <thead>
+          <tr className="border-b border-[#E5E8DC]">
+            <th
+              scope="col"
+              className="pb-1.5 text-left text-[10px] font-medium uppercase tracking-wide text-[#5F6754]"
+            >
+              Parameter
+            </th>
+            <th
+              scope="col"
+              className="pb-1.5 text-right text-[10px] font-medium uppercase tracking-wide text-[#5F6754]"
+            >
+              Aktif
+            </th>
+            <th
+              scope="col"
+              className="pb-1.5 text-right text-[10px] font-medium uppercase tracking-wide text-[#5F6754]"
+            >
+              Usulan
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {(["kp", "ki", "kd"] as const).map((key) => {
+            const changed = oldVal[key] !== newVal[key];
+            return (
+              <tr key={key} className="border-b border-[#EEF1E9] last:border-b-0">
+                <th
+                  scope="row"
+                  className="py-1.5 text-left text-[11px] font-medium uppercase text-[#5F6754]"
+                >
+                  {key}
+                </th>
+                <td className="py-1.5 text-right tabular-nums text-[#5F6754]">
+                  {oldVal[key]}
+                </td>
+                <td
+                  className={`py-1.5 text-right tabular-nums ${
+                    changed
+                      ? "font-bold text-[#4E5E30]"
+                      : "text-[#5F6754]"
+                  }`}
+                >
+                  {newVal[key]}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -166,9 +203,6 @@ export function PidControl() {
             </p>
             {pendingParams.kain && <CompareRow label="Kain" oldVal={activeParams.kain} newVal={pendingParams.kain} />}
             {pendingParams.kulit && <CompareRow label="Kulit" oldVal={activeParams.kulit} newVal={pendingParams.kulit} />}
-            <p className="text-[10px] text-[#9AA18F] mt-1">
-              Dicoret = nilai lama · Tebal = nilai baru · Hijau = berubah
-            </p>
           </>
         )}
       </div>
@@ -199,7 +233,7 @@ export function PidControl() {
             onClick={handleApprove}
             className="bg-[#6E8143] hover:bg-[#5E7036] text-white font-medium text-xs py-2.5 rounded-full transition shadow-sm cursor-pointer"
           >
-            ✓ Setujui
+            Setujui
           </button>
           <button
             type="button"
