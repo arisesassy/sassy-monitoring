@@ -12,6 +12,17 @@ export function GuideNav() {
   const [active, setActive] = useState<GuideSectionId>("safety");
   const scrollerRef = useRef<HTMLDivElement>(null);
 
+  // Navigasi SPA dari posisi scroll jauh tidak boleh membuka panduan dari
+  // tengah halaman. Deep-link berhash dan back/forward tetap dihormati.
+  useEffect(() => {
+    if (window.location.hash) return;
+    const navigation = performance.getEntriesByType(
+      "navigation"
+    )[0] as PerformanceNavigationTiming | undefined;
+    if (navigation?.type === "back_forward") return;
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, []);
+
   useEffect(() => {
     const elements = guideSections
       .map((section) => document.getElementById(section.id))

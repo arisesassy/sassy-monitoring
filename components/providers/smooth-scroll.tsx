@@ -39,10 +39,17 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
       const handleAnchor = (event: MouseEvent) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const link = (event.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
+        const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
         if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
         const url = new URL(link.href);
-        if (url.origin !== location.origin || url.pathname !== location.pathname || url.search !== location.search || !url.hash) return;
+        if (url.origin !== location.origin) return;
+        // Navigasi keluar landing: hentikan Lenis supaya loop rAF-nya tidak
+        // melawan scroll-to-top bawaan router pada halaman tujuan.
+        if (url.pathname !== location.pathname || url.search !== location.search) {
+          lenis.stop();
+          return;
+        }
+        if (!url.hash) return;
         let id: string;
         try { id = decodeURIComponent(url.hash.slice(1)); } catch { return; }
         const target = document.getElementById(id);
