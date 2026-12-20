@@ -72,8 +72,8 @@ export function CinematicHero() {
         gsap.set(device, {
           y: 90,
           z: isMobile ? 0 : -180,
-          rotationX: isMobile ? 0 : 12,
-          rotationY: isMobile ? 0 : -10,
+          rotationX: 0,
+          rotationY: 0,
           scale: isMobile ? 0.9 : 0.82,
           opacity: 0,
         });
@@ -164,8 +164,8 @@ export function CinematicHero() {
               opacity: 1,
               y: 0,
               z: 0,
-              rotationX: isMobile ? 0 : 12,
-              rotationY: isMobile ? 0 : -10,
+              rotationX: 0,
+              rotationY: 0,
               scale: 1,
               duration: 0.16,
               ease: "power3.out",
