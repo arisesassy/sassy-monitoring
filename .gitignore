@@ -53,5 +53,6 @@ venv/
 CLAUDE.md
 AGENTS.md
 FIRMWARE_CHANGELOG.md
+HARDENING-HANDOFF.md
 .agents/
 opencode.json
