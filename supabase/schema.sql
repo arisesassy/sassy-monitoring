@@ -150,7 +150,7 @@ CREATE POLICY "Authenticated delete pid_parameters"
   ON public.pid_parameters FOR DELETE TO authenticated
   USING (true);
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.pid_parameters TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.pid_parameters TO anon, authenticated, service_role;
 
 -- Enable Realtime for pid_parameters table
 DO $$
@@ -245,7 +245,7 @@ END $$;
 -- =====================================================
 -- Sequence privileges (telemetry/pid_parameters/sessions id)
 -- =====================================================
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
 
 -- =====================================================
 -- Initial Data: Seed active PID parameters (idempotent)
