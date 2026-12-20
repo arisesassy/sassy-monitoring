@@ -38,7 +38,7 @@ export function ExpandableRow({
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className="flex min-h-11 w-full items-center gap-3.5 px-4 py-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#6E8143] sm:px-5"
+          className="flex min-h-11 w-full cursor-pointer items-center gap-3.5 px-4 py-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#6E8143] sm:px-5"
         >
           <span
             aria-hidden="true"

@@ -20,7 +20,7 @@ declare module "react" {
   }
 }
 
-const control = "min-h-11 rounded-full border border-[#CED5C3] px-5 text-sm font-medium text-[#536431] hover:bg-[#E4EAD9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431] disabled:opacity-40";
+const control = "min-h-11 cursor-pointer rounded-full border border-[#CED5C3] px-5 text-sm font-medium text-[#536431] hover:bg-[#E4EAD9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431] disabled:cursor-not-allowed disabled:opacity-40";
 
 export function DeviceModel() {
   const viewer = useRef<ModelViewerElement>(null);

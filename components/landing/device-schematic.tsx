@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 const source = "/images/skematik-sassy.webp";
 const control =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#CED5C3] px-3 text-sm hover:bg-[#E4EAD9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431] disabled:opacity-40";
+  "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-[#CED5C3] px-3 text-sm hover:bg-[#E4EAD9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#536431] disabled:cursor-not-allowed disabled:opacity-40";
 
 interface SchematicPin {
   signal: string;

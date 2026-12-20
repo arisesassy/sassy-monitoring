@@ -285,7 +285,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="inline-flex h-11 w-full items-center justify-center rounded-full border border-[#536431] bg-[#536431] px-6 text-sm font-medium text-white transition-colors hover:bg-[#2B3920] active:bg-[#20291B] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#536431] disabled:cursor-wait disabled:bg-[#536431]"
+                className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full border border-[#536431] bg-[#536431] px-6 text-sm font-medium text-white transition-colors hover:bg-[#2B3920] active:bg-[#20291B] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#536431] disabled:cursor-wait disabled:bg-[#536431]"
               >
                 {isLoading ? "Memverifikasi…" : "Masuk"}
               </button>

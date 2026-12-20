@@ -135,7 +135,7 @@ export function StartConfirmDialog({
               if (!isSaving) onClose();
             }}
             disabled={isSaving}
-            className="rounded-full border border-[#D7DCCB] bg-[#FAFAF7] py-2.5 text-xs font-semibold text-[#5B6250] transition hover:bg-[#F0F2EA] disabled:cursor-not-allowed disabled:opacity-60"
+            className="cursor-pointer rounded-full border border-[#D7DCCB] bg-[#FAFAF7] py-2.5 text-xs font-semibold text-[#5B6250] transition hover:bg-[#F0F2EA] disabled:cursor-not-allowed disabled:opacity-60"
           >
             Batal
           </button>
