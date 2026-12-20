@@ -121,8 +121,9 @@ export function CinematicHero() {
           .to(
             copy,
             {
-              scale: 1.06,
-              filter: "blur(16px)",
+              scale: 1.04,
+              opacity: 0.25,
+              y: -12,
               duration: 0.2,
               ease: "power1.inOut",
             },
@@ -135,6 +136,7 @@ export function CinematicHero() {
           )
           // Daun milik layar pertama saja: hilang sebelum stage meluas, jadi tak pernah terpotong tepi section.
           .to(leaves, { autoAlpha: 0, duration: 0.16, ease: "none" }, 0.06)
+          .set(leaves, { animationPlayState: "paused" }, 0.06)
           .to(scene, { y: 0, duration: 0.22, ease: "power2.inOut" }, 0)
           .to(
             stage,
@@ -225,10 +227,17 @@ export function CinematicHero() {
               ease: "power3.out",
             }),
           }));
-        const onPointerMove = (event: PointerEvent) => {
-          if (event.pointerType !== "mouse") return;
-          const dx = (event.clientX / window.innerWidth) * 2 - 1;
-          const dy = (event.clientY / window.innerHeight) * 2 - 1;
+        let pointerFrame = 0;
+        let pendingX = 0;
+        let pendingY = 0;
+
+        const applyPointer = () => {
+          pointerFrame = 0;
+          const rect = sectionRef.current?.getBoundingClientRect();
+          if (!rect || rect.bottom < 0 || rect.top > window.innerHeight) return;
+
+          const dx = (pendingX / window.innerWidth) * 2 - 1;
+          const dy = (pendingY / window.innerHeight) * 2 - 1;
           stageEl.style.setProperty("--mx", `${(dx + 1) * 50}%`);
           stageEl.style.setProperty("--my", `${(dy + 1) * 50}%`);
           for (const mover of movers) {
@@ -236,11 +245,19 @@ export function CinematicHero() {
             mover.y(dy * 4);
           }
         };
+
+        const onPointerMove = (event: PointerEvent) => {
+          if (event.pointerType !== "mouse") return;
+          pendingX = event.clientX;
+          pendingY = event.clientY;
+          if (!pointerFrame) pointerFrame = requestAnimationFrame(applyPointer);
+        };
         window.addEventListener("pointermove", onPointerMove, {
           passive: true,
         });
 
         return () => {
+          if (pointerFrame) cancelAnimationFrame(pointerFrame);
           delete anchor.dataset.scrollPosition;
           stageEl.style.removeProperty("--mx");
           stageEl.style.removeProperty("--my");

@@ -144,7 +144,7 @@ const components: SchematicComponent[] = [
       { signal: "PUL+ / DIR+ / ENA+", target: "3V3", note: "Sisi positif opto, bukan 5V" },
       { signal: "PUL− / DIR− / ENA−", target: "GPIO 4 / 5 / 6", note: "ENA LOW = OFF, DIR LOW = menutup" },
     ],
-    note: "Pada gambar berlabel TB6500; unit aktual memakai driver TB6600 (1/16 microstep, 1,5 A).",
+    note: "Pada gambar tertulis TB6500. Unit aktual memakai driver TB6600 (1/16 microstep, 1,5 A).",
   },
   {
     id: "ball-valve",
@@ -172,7 +172,7 @@ const components: SchematicComponent[] = [
     zoom: 2.35,
     summary: "Memastikan api benar-benar menyala selama tahap proving dan memicu lockout bila api padam mendadak.",
     pins: [
-      { signal: "NO (2 modul)", target: "GPIO 16 / 17", note: "INPUT_PULLUP; LOW = api terdeteksi" },
+      { signal: "NO (2 modul)", target: "GPIO 16 / 17", note: "INPUT_PULLUP, LOW = api terdeteksi" },
       { signal: "COM", target: "GND bersama", note: "Kontak kering ke ground" },
     ],
   },

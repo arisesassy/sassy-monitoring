@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 
 export interface LanyardLink {
   label: string;
@@ -325,8 +326,15 @@ const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: Lanyar
         <span className="relative mt-[2.05em] block size-[5.3em] shrink-0 rounded-full bg-card p-[0.2em]" style={{ boxShadow: "0 0.15em 0.5em color-mix(in oklab, var(--color-foreground) 22%, transparent)" }}>
           <span className="relative block size-full overflow-hidden rounded-full bg-muted">
             {item.image && !failed ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.image} alt="" draggable={false} decoding="async" onError={() => setFailed(true)} className="pointer-events-none absolute inset-0 block size-full select-none object-cover" />
+              <Image
+                src={item.image}
+                alt=""
+                fill
+                sizes="(max-width: 767px) 72px, 96px"
+                draggable={false}
+                onError={() => setFailed(true)}
+                className="pointer-events-none select-none object-cover"
+              />
             ) : (
               <span aria-hidden="true" className="absolute inset-0 grid place-items-center text-[1.6em] font-semibold tracking-[0.02em] text-muted-foreground">{initials(item.name)}</span>
             )}
