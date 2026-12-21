@@ -1,76 +1,78 @@
-import TeamLanyardRail, { type LanyardMember } from "@/components/ui/team-lanyard-rail";
+import TeamLanyardRail, {
+  type LanyardMember,
+} from "@/components/ui/team-lanyard-rail";
 
 // Foto menyusul: kosongkan `image` dan kartu memakai inisial nama.
 const team: LanyardMember[] = [
   {
     id: "eja",
     name: "Fachryreza Andaris Albar",
-    role: "Project Leader",
+    role: "Project Manager",
     team: "ARISE",
     tone: 1,
     bio: "Mengatur arah proyek, pembagian tugas tim, dan jadwal uji alat.",
     tags: ["Koordinasi", "Perencanaan", "Sistem"],
-    image: "/images/eja.webp"
+    image: "/images/eja.webp",
   },
   {
     id: "arif",
     name: "Muhamad Arif Darmawan",
-    role: "IoT Engineer",
+    role: "IoT and Hardware Developer",
     team: "ARISE · Hardware",
     tone: 2,
-    bio: "Merangkai sensor suhu dan level air serta pengiriman data ESP32-S3.",
+    bio: "Merangkai sensor suhu dan sensor api, panel kontrol, serta pengiriman telemetri ESP32-S3.",
     tags: ["ESP32-S3", "Sensor", "Firmware"],
     image: "/images/arif.webp",
   },
   {
     id: "hilman",
     name: "Hilman Rabbani Dwinarno",
-    role: "Fullstack Developer",
+    role: "IoT and Software Developer",
     team: "ARISE · Software",
     tone: 3,
-    bio: "Membangun dashboard web, basis data Supabase, dan layanan PID.",
+    bio: "Membangun dashboard web, basis data Supabase, dan layanan optimasi PID.",
     tags: ["Next.js", "Supabase", "FastAPI"],
-    image: "/images/hilman.webp"
+    image: "/images/hilman.webp",
   },
   {
     id: "faza",
     name: "Muhammad Faza Munsya'ari",
-    role: "3D Designer",
+    role: "Mechanical and Product Designer",
     team: "ARISE · Desain 3D",
     tone: 4,
-    bio: "Memodelkan bentuk perangkat 3D dan tampilan visual interaktifnya.",
+    bio: "Merancang bentuk fisik perangkat dan memodelkan tampilannya dalam 3D.",
     tags: ["Blender", "CAD", "Visualisasi"],
-    image: "/images/faza.webp"
+    image: "/images/faza.webp",
   },
   {
     id: "dinda",
     name: "Dinda Kahrnita",
-    role: "Secretary / Accountant",
+    role: "Finance Controller",
     team: "ARISE · Operasional",
     tone: 5,
-    bio: "Mengelola catatan rapat, dokumen proyek, dan anggaran komponen.",
-    tags: ["Keuangan", "Dokumentasi", "RAB"],
+    bio: "Mengelola pencatatan keuangan, anggaran komponen, dan laporan biaya proyek.",
+    tags: ["Keuangan", "Anggaran", "Laporan"],
     image: "/images/dinda.webp",
   },
   {
     id: "zahra",
     name: "Zahra Ridha",
-    role: "UI/UX Designer",
-    team: "ARISE · Desain",
+    role: "Research and Developer",
+    team: "ARISE · Riset",
     tone: 4,
-    bio: "Merancang antarmuka dashboard agar data proses mudah dipantau.",
-    tags: ["Interface", "Prototyping", "Figma"],
-    image: "/images/zahra.webp"
+    bio: "Melakukan riset kebutuhan pengguna dan mengembangkan fitur antarmuka.",
+    tags: ["Riset", "Pengembangan", "Prototyping"],
+    image: "/images/zahra.webp",
   },
   {
     id: "nailah",
     name: "Nailah Syarifah Sagala",
-    role: "Administration",
+    role: "Creative and Administration",
     team: "ARISE · Operasional",
     tone: 5,
-    bio: "Menata persuratan, pengarsipan berkas, dan administrasi tim.",
-    tags: ["Administrasi", "Arsip", "Operasional"],
-    image: "/images/nailah.webp"
+    bio: "Menangani konten kreatif tim serta persuratan, pengarsipan, dan administrasi.",
+    tags: ["Kreatif", "Administrasi", "Dokumentasi"],
+    image: "/images/nailah.webp",
   },
 ];
 
@@ -82,7 +84,9 @@ export function TeamSection() {
       className="mx-auto max-w-[1400px] px-5 pb-24 sm:px-8 md:pb-32 lg:px-12"
     >
       <div className="border-t border-[#DCE0D4] pt-16 md:pt-24">
-        <p className="text-xs font-semibold tracking-[0.16em] text-[#536431] uppercase">Tim ARISE</p>
+        <p className="text-xs font-semibold tracking-[0.16em] text-[#536431] uppercase">
+          Tim ARISE
+        </p>
         <h2
           id="team-title"
           className="mt-6 max-w-[720px] text-[clamp(2.25rem,4.3vw,4.5rem)] font-semibold leading-[1.08] tracking-[-0.05em]"
