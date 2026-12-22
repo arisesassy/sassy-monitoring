@@ -12,6 +12,7 @@ const team: LanyardMember[] = [
     tone: 1,
     bio: "Mengatur arah proyek, pembagian tugas tim, dan jadwal uji alat.",
     tags: ["Koordinasi", "Perencanaan", "Sistem"],
+    links: [{ label: "@ryzarisbar", href: "https://www.instagram.com/ryzarisbar/" }],
     image: "/images/eja.webp",
   },
   {
@@ -22,6 +23,7 @@ const team: LanyardMember[] = [
     tone: 2,
     bio: "Merangkai sensor suhu dan sensor api, panel kontrol, serta pengiriman telemetri ESP32-S3.",
     tags: ["ESP32-S3", "Sensor", "Firmware"],
+    links: [{ label: "@rif.drm", href: "https://www.instagram.com/rif.drm/" }],
     image: "/images/arif.webp",
   },
   {
@@ -32,6 +34,7 @@ const team: LanyardMember[] = [
     tone: 3,
     bio: "Membangun dashboard web, basis data Supabase, dan layanan optimasi PID.",
     tags: ["Next.js", "Supabase", "FastAPI"],
+    links: [{ label: "@manhillih", href: "https://www.instagram.com/manhillih/" }],
     image: "/images/hilman.webp",
   },
   {
@@ -42,6 +45,7 @@ const team: LanyardMember[] = [
     tone: 4,
     bio: "Merancang bentuk fisik perangkat dan memodelkan tampilannya dalam 3D.",
     tags: ["Blender", "CAD", "Visualisasi"],
+    links: [{ label: "@fazaamnsya", href: "https://www.instagram.com/fazaamnsya/" }],
     image: "/images/faza.webp",
   },
   {
@@ -52,6 +56,7 @@ const team: LanyardMember[] = [
     tone: 5,
     bio: "Mengelola pencatatan keuangan, anggaran komponen, dan laporan biaya proyek.",
     tags: ["Keuangan", "Anggaran", "Laporan"],
+    links: [{ label: "@dindaakahr", href: "https://www.instagram.com/dindaakahr/" }],
     image: "/images/dinda.webp",
   },
   {
@@ -62,6 +67,7 @@ const team: LanyardMember[] = [
     tone: 4,
     bio: "Melakukan riset kebutuhan pengguna dan mengembangkan fitur antarmuka.",
     tags: ["Riset", "Pengembangan", "Prototyping"],
+    links: [{ label: "@zridhaf", href: "https://www.instagram.com/zridhaf/" }],
     image: "/images/zahra.webp",
   },
   {
@@ -72,6 +78,7 @@ const team: LanyardMember[] = [
     tone: 5,
     bio: "Menangani konten kreatif tim serta persuratan, pengarsipan, dan administrasi.",
     tags: ["Kreatif", "Administrasi", "Dokumentasi"],
+    links: [{ label: "@nailahsagala", href: "https://www.instagram.com/nailahsagala/" }],
     image: "/images/nailah.webp",
   },
 ];

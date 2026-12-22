@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import QRCode from "qrcode";
 
 export interface LanyardLink {
   label: string;
@@ -129,6 +130,23 @@ function qrPath(seed: number) {
     }
   }
   return d;
+}
+
+function qrCodePath(url: string) {
+  try {
+    const code = QRCode.create(url, { errorCorrectionLevel: "M" });
+    const size = code.modules.size;
+    const data = code.modules.data;
+    let d = "";
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (data[y * size + x]) d += `M${x} ${y}h1v1h-1z`;
+      }
+    }
+    return { d, size };
+  } catch {
+    return null;
+  }
 }
 
 function barcode(seed: number) {
@@ -318,6 +336,7 @@ const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: Lanyar
   const [failed, setFailed] = React.useState(false);
   const tags = (item.tags ?? []).slice(0, 3);
   const links = (item.links ?? []).slice(0, 3);
+  const hasInstagramLink = links.some((link) => /instagram\.com/i.test(link.href));
   return (
     <>
       <span data-face="front" className="absolute inset-0 flex flex-col items-center overflow-hidden rounded-[0.85em] border border-border bg-card px-[0.8em] pb-[0.7em] text-card-foreground [backface-visibility:hidden]" style={{ transform: "translateZ(1px)" }}>
@@ -371,9 +390,11 @@ const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: Lanyar
             {links.map((link) => <span key={link.label} className={LINK_ROW}><LinkIcon label={link.label} />{link.label}</span>)}
           </span>
         )}
-        <svg aria-hidden="true" viewBox="-1 -1 23 23" className="absolute bottom-[0.75em] right-[0.8em] size-[3.4em] text-foreground">
-          <path d={qr} fill="currentColor" />
-        </svg>
+        {!hasInstagramLink && (
+          <svg aria-hidden="true" viewBox="-1 -1 23 23" className="absolute bottom-[0.75em] right-[0.8em] size-[3.4em] text-foreground">
+            <path d={qr} fill="currentColor" />
+          </svg>
+        )}
         <Finish />
       </span>
       {[0, 1].map((side) => (
@@ -1042,6 +1063,9 @@ export function TeamLanyardRail({
           const clipTop = g.clipTops[i] ?? 0;
           const cardOffset = (g.cardTops[i] ?? 0) - clipTop;
           const links = (item.links ?? []).slice(0, 3);
+          const qrLink = links.find((link) => /instagram\.com/i.test(link.href));
+          const qrCode = qrLink ? qrCodePath(qrLink.href) : null;
+          const qrHandle = qrLink?.href.split("/").filter(Boolean).pop();
           return (
             <div
               key={item.id}
@@ -1132,6 +1156,22 @@ export function TeamLanyardRail({
                           </a>
                         ))}
                       </div>
+                      {qrLink && qrCode && (
+                        <a
+                          href={qrLink.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Instagram ${item.name}${qrHandle ? ` (@${qrHandle})` : ""}`}
+                          title="Instagram"
+                          onPointerDown={(event) => { event.stopPropagation(); stop(); }}
+                          onFocus={stop}
+                          className="pointer-events-auto absolute bottom-[0.75em] right-[0.8em] block size-[3.4em] cursor-pointer text-foreground outline-none transition-opacity hover:opacity-70 focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <svg aria-hidden="true" viewBox={`-1 -1 ${qrCode.size + 2} ${qrCode.size + 2}`} className="size-full">
+                            <path d={qrCode.d} fill="currentColor" />
+                          </svg>
+                        </a>
+                      )}
                     </div>
                   )}
                 </span>
